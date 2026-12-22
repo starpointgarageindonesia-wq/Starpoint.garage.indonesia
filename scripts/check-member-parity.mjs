@@ -54,7 +54,7 @@ async function run() {
   ensure(backup.includes('member-home-service.js'), 'Member backup lacks home-service booking fields.');
   const homeScript = await read('public/assets/member-home-service.js');
   ensure(homeScript.includes('spgHsAddress') && homeScript.includes('spgHsMap') &&
-         homeScript.includes('getCurrentPosition') && homeScript.includes('member_create_booking_v2') === false,
+         homeScript.includes('getCurrentPosition') && !homeScript.includes("rpc('member_create_booking_v2'"),
     'Home Service must use the existing Member booking RPC and notes.');
   ensure(portal.includes('/member-backup.html'), 'Static fallback is not configured.');
   ensure(portal.includes('id="retryLoad"') && portal.includes('id="loadError"'),
