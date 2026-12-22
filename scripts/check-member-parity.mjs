@@ -52,6 +52,13 @@ async function run() {
   ensure(portal.includes('spg-website-member-deeplink'), 'Member signup deep-link is missing.');
   ensure(portal.includes('member-home-service.js'), 'Member home-service web extension is not mounted.');
   ensure(backup.includes('member-home-service.js'), 'Member backup lacks home-service booking fields.');
+  ensure(portal.includes('member-benefits.js') && backup.includes('member-benefits.js'),
+    'Voucher and Starpoint Point extension must be loaded by live and fallback Member.');
+  const benefitScript = await read('public/assets/member-benefits.js');
+  ensure(benefitScript.includes('validateBenefits') &&
+         benefitScript.includes('Pakai untuk Booking Baru') &&
+         benefitScript.includes('blockInvalidBooking'),
+    'Member voucher/point validation and booking shortcut are missing.');
   const homeScript = await read('public/assets/member-home-service.js');
   ensure(homeScript.includes('spgHsAddress') && homeScript.includes('spgHsMap') &&
          homeScript.includes('getCurrentPosition') && !homeScript.includes("rpc('member_create_booking_v2'"),
@@ -142,6 +149,8 @@ async function run() {
   ensure(rendered.includes('spg-website-member-deeplink'), 'Registration deep-link injection failed.');
   ensure(rendered.includes('src="/assets/member-home-service.js"'),
     'Live Member did not load Home Service booking controls.');
+  ensure(rendered.includes('src="/assets/member-benefits.js"'),
+    'Live Member did not load voucher/point protection.');
   ensure(rendered.includes('id="authScreen"') && rendered.includes('id="mainScreen"'),
     'Live Member login or dashboard missing.');
   ensure(rendered.includes('/rest/v1/rpc/'), 'Member Supabase RPC requests not found.');

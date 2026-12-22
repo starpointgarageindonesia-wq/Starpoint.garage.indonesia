@@ -12,7 +12,9 @@ on:
       - public/assets/app-services/**
       - scripts/check-member-parity.mjs
       - scripts/check-member-home-service.mjs
+      - scripts/check-member-benefits.mjs
       - public/assets/member-home-service.js
+      - public/assets/member-benefits.js
       - .github/workflows/member-parity.yml
   schedule:
     - cron: '0 */6 * * *'
@@ -34,3 +36,4 @@ jobs:
         run: |
           node scripts/check-member-parity.mjs
           node scripts/check-member-home-service.mjs
+          node scripts/check-member-benefits.mjs
