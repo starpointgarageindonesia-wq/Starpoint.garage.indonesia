@@ -57,6 +57,9 @@ async function run() {
     'Member loader must not silently switch to an outdated fallback.');
   ensure(portal.includes('mime !== "text/html" && mime !== "text/plain"'),
     'Member loader lacks the Supabase text/plain HTML compatibility fix.');
+  ensure(portal.includes('id="savedLoad"') && portal.includes('function openSaved()') &&
+         portal.includes('name="spg-ui-source" content="cached-supabase"'),
+    'Member verified recovery UI is missing.');
   ensure(backup.includes('spg-ui-source" content="fallback-snapshot"') &&
          backup.includes('spg-backup-banner-script'),
     'Backup must clearly identify itself as a legacy snapshot.');
@@ -80,9 +83,16 @@ async function run() {
   const first = boot.indexOf('var endpoint =');
   const last = boot.indexOf('var originalFallback =');
   ensure(first >= 0 && last > first, 'Member UI transformer could not be located.');
-  const prepare = vm.runInNewContext(
-    '(function(){' + boot.slice(first, last) + '\nreturn prepare;})()',
-    {},
+  const testStore = new Map();
+  const localStorage = {
+    getItem: (key) => testStore.get(key) ?? null,
+    setItem: (key, val) => testStore.set(key, String(val)),
+    removeItem: (key) => testStore.delete(key),
+  };
+  const {prepare, getLastVerified, saveVerified} = vm.runInNewContext(
+    '(function(){' + boot.slice(first, last) +
+    '\nreturn {prepare, getLastVerified, saveVerified};})()',
+    {localStorage},
   );
   for (const invalid of ['{"error":"unavailable"}', '<html><body>not Starpoint</body></html>']) {
     let rejected = false;
@@ -107,6 +117,19 @@ async function run() {
   ensure(/^\s*<!doctype html[\s>]/i.test(remote),
     'Supabase member-app returned a non-HTML body.');
   const rendered = prepare(remote);
+  saveVerified(rendered);
+  ensure(getLastVerified()?.html === rendered,
+    'Verified Member UI is not recoverable from local storage.');
+  const saved = JSON.parse(testStore.get('spg_member_verified_ui_v1'));
+  testStore.set('spg_member_verified_ui_v1',
+    JSON.stringify({...saved, savedAt: Date.now() - 4 * 24 * 60 * 60 * 1000}));
+  ensure(getLastVerified() === null,
+    'Expired Member UI must not be offered for recovery.');
+  testStore.set('spg_member_verified_ui_v1',
+    JSON.stringify({...saved, html: '<!doctype html><html>fake</html>'}));
+  ensure(getLastVerified() === null,
+    'Invalid cached Member HTML must be rejected.');
+  saveVerified(rendered);
 
   ensure(rendered.includes('<base href="/">'), 'Website base URL rewriting failed.');
   ensure(rendered.includes('spg-live-member-web-fixes'), 'Browser-safe header CSS missing.');
@@ -144,6 +167,7 @@ async function run() {
   console.log('PASS: 12 Member catalog photos available in WebP.');
   console.log('PASS: Supabase Member UI loads, transforms and compiles (text/html or text/plain).');
   console.log('PASS: Invalid upstream bodies are rejected and fallback is explicitly labeled.');
+  console.log('PASS: Cireng-style trusted UI cache, expiry checks and rejection of tampered cache.');
   console.log('PASS: Supabase Member Auth allows the website origin.');
   console.log('PASS: Member data uses the same Supabase APIs as the APK.');
 }
