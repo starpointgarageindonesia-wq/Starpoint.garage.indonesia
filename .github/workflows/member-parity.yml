@@ -11,6 +11,8 @@ on:
       - public/member-backup.html
       - public/assets/app-services/**
       - scripts/check-member-parity.mjs
+      - scripts/check-member-home-service.mjs
+      - public/assets/member-home-service.js
       - .github/workflows/member-parity.yml
   schedule:
     - cron: '0 */6 * * *'
@@ -29,4 +31,6 @@ jobs:
         with:
           node-version: '22'
       - name: Check live Supabase Member UI and browser integration
-        run: node scripts/check-member-parity.mjs
+        run: |
+          node scripts/check-member-parity.mjs
+          node scripts/check-member-home-service.mjs

@@ -93,7 +93,8 @@ a{color:#f6d27f}
       'var b=document.querySelector("#authTabs button[data-auth=register]");' +
       'if(a&&b&&!a.classList.contains("hidden"))b.click();}' +
       '}catch(e){}})();' + '</scr' + 'ipt>';
-    page = page.replace(/<\/body>/i, routing + '</body>');
+    var homeService = '<scr' + 'ipt src="/assets/member-home-service.js" data-spg-home-service="v1"></scr' + 'ipt>';
+    page = page.replace(/<\/body>/i, homeService + routing + '</body>');
     return page;
   }
   // Cireng Indi-inspired recovery: cache ONLY verified live UI (no account/session data).

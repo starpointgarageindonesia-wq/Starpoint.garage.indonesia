@@ -50,6 +50,12 @@ async function run() {
   ensure(portal.includes(endpoint), 'Member loader has wrong Supabase source.');
   ensure(portal.includes('document.write(page)'), 'Live UI loading is missing.');
   ensure(portal.includes('spg-website-member-deeplink'), 'Member signup deep-link is missing.');
+  ensure(portal.includes('member-home-service.js'), 'Member home-service web extension is not mounted.');
+  ensure(backup.includes('member-home-service.js'), 'Member backup lacks home-service booking fields.');
+  const homeScript = await read('public/assets/member-home-service.js');
+  ensure(homeScript.includes('spgHsAddress') && homeScript.includes('spgHsMap') &&
+         homeScript.includes('getCurrentPosition') && homeScript.includes('member_create_booking_v2') === false,
+    'Home Service must use the existing Member booking RPC and notes.');
   ensure(portal.includes('/member-backup.html'), 'Static fallback is not configured.');
   ensure(portal.includes('id="retryLoad"') && portal.includes('id="loadError"'),
     'Visible recovery action is missing from Member loader.');
@@ -134,6 +140,8 @@ async function run() {
   ensure(rendered.includes('<base href="/">'), 'Website base URL rewriting failed.');
   ensure(rendered.includes('spg-live-member-web-fixes'), 'Browser-safe header CSS missing.');
   ensure(rendered.includes('spg-website-member-deeplink'), 'Registration deep-link injection failed.');
+  ensure(rendered.includes('src="/assets/member-home-service.js"'),
+    'Live Member did not load Home Service booking controls.');
   ensure(rendered.includes('id="authScreen"') && rendered.includes('id="mainScreen"'),
     'Live Member login or dashboard missing.');
   ensure(rendered.includes('/rest/v1/rpc/'), 'Member Supabase RPC requests not found.');
