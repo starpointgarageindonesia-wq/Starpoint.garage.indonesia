@@ -51,6 +51,15 @@ async function run() {
   ensure(portal.includes('document.write(page)'), 'Live UI loading is missing.');
   ensure(portal.includes('spg-website-member-deeplink'), 'Member signup deep-link is missing.');
   ensure(portal.includes('/member-backup.html'), 'Static fallback is not configured.');
+  ensure(portal.includes('id="retryLoad"') && portal.includes('id="loadError"'),
+    'Visible recovery action is missing from Member loader.');
+  ensure(!portal.includes('location.replace(fallback +'),
+    'Member loader must not silently switch to an outdated fallback.');
+  ensure(portal.includes('mime !== "text/html" && mime !== "text/plain"'),
+    'Member loader lacks the Supabase text/plain HTML compatibility fix.');
+  ensure(backup.includes('spg-ui-source" content="fallback-snapshot"') &&
+         backup.includes('spg-backup-banner-script'),
+    'Backup must clearly identify itself as a legacy snapshot.');
   ensure(!/sb_secret_|service[_-]?role.{0,12}[:=]/i.test(portal),
     'Do not expose a privileged API key in public website.');
   ensure(backup.includes('id="authScreen"') && backup.includes('id="mainScreen"'),
@@ -75,18 +84,28 @@ async function run() {
     '(function(){' + boot.slice(first, last) + '\nreturn prepare;})()',
     {},
   );
+  for (const invalid of ['{"error":"unavailable"}', '<html><body>not Starpoint</body></html>']) {
+    let rejected = false;
+    try { prepare(invalid); } catch { rejected = true; }
+    ensure(rejected, 'Member loader accepted an invalid response body.');
+  }
 
   const response = await request(endpoint, {
     headers: { Accept: 'text/html', Origin: siteOrigin },
     cache: 'no-store',
   });
   ensure(response.ok, 'Supabase member-app unavailable: HTTP ' + response.status);
-  ensure((response.headers.get('content-type') || '').includes('text/html'),
-    'Supabase member-app did not return HTML.');
-  ensure(response.headers.get('access-control-allow-origin') === '*' ||
-         response.headers.get('access-control-allow-origin') === siteOrigin,
-    'Browser CORS access to member-app is not allowed.');
+  const mime = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  const cors = response.headers.get('access-control-allow-origin');
+  console.log('Member UI response: HTTP', response.status, 'MIME:', mime || 'missing',
+              'CORS:', cors || 'missing');
+  ensure(mime === 'text/html' || mime === 'text/plain',
+    'Member UI returned unexpected MIME: ' + (mime || 'missing'));
+  ensure(cors === '*' || cors === siteOrigin,
+    'Browser CORS access to member-app is not allowed (CORS: '+(cors||'missing')+').');
   const remote = await response.text();
+  ensure(/^\s*<!doctype html[\s>]/i.test(remote),
+    'Supabase member-app returned a non-HTML body.');
   const rendered = prepare(remote);
 
   ensure(rendered.includes('<base href="/">'), 'Website base URL rewriting failed.');
@@ -123,7 +142,8 @@ async function run() {
 
   console.log('PASS: GitHub home, Member loader and fallback copies match.');
   console.log('PASS: 12 Member catalog photos available in WebP.');
-  console.log('PASS: Supabase Member UI loads, transforms and compiles.');
+  console.log('PASS: Supabase Member UI loads, transforms and compiles (text/html or text/plain).');
+  console.log('PASS: Invalid upstream bodies are rejected and fallback is explicitly labeled.');
   console.log('PASS: Supabase Member Auth allows the website origin.');
   console.log('PASS: Member data uses the same Supabase APIs as the APK.');
 }

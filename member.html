@@ -20,6 +20,10 @@ p{font-size:14px;color:#b8b6bb;line-height:1.6;margin:0}
 @keyframes move{to{background-position:-200% 0}}
 a{color:#f6d27f}
 .small{margin-top:22px;font-size:12px}
+[hidden]{display:none!important}
+.load-error{margin-top:18px;padding:13px;border:1px solid #7b3838;border-radius:12px;color:#ffb4b4;background:#291819}
+.retry-btn{margin:14px auto 0;padding:12px 26px;min-height:46px;border:1px solid #ff4050;border-radius:12px;background:#df2437;color:#fff;font-size:14px;font-weight:750;cursor:pointer}
+.fallback-note{margin-top:8px;font-size:12px;color:#a9a6ac}
 </style>
 </head>
 <body>
@@ -27,8 +31,11 @@ a{color:#f6d27f}
 <img src="/assets/starpoint-official.svg" alt="Starpoint Garage" width="300" height="96">
 <h1>Membuka Starpoint Member</h1>
 <p>Menghubungkan ke sistem Member Starpoint Garage.</p>
-<div class="bar" aria-hidden="true"></div>
+<div class="bar" id="loadingBar" aria-hidden="true"></div>
+<p class="load-error" role="alert" id="loadError" hidden>Gagal terhubung ke Member terbaru. Periksa koneksi, lalu coba lagi.</p>
+<button class="retry-btn" type="button" id="retryLoad" hidden>Coba Lagi</button>
 <p class="small">Jika ada gangguan, <a href="/member-backup.html" id="manualFallback">buka versi cadangan</a>.</p>
+<p class="fallback-note" id="fallbackNotice" hidden>Versi cadangan menggunakan tampilan lama; beberapa fitur mungkin berbeda.</p>
 <noscript><p>Aktifkan JavaScript atau <a href="/member-backup.html">buka Member</a>.</p></noscript>
 </main>
 <script>
@@ -57,6 +64,7 @@ a{color:#f6d27f}
     '</style>';
   function prepare(page) {
     if (typeof page !== "string" || page.length < 10000 || page.length > 5000000 ||
+        !/^\s*<!doctype html[\s>]/i.test(page) ||
         !page.includes('id="authScreen"') || !page.includes('id="mainScreen"') ||
         !page.includes("msvdxyicostwztisvbvl.supabase.co")) {
       throw new Error("The Member app did not return valid Starpoint HTML");
@@ -89,11 +97,16 @@ a{color:#f6d27f}
   var originalFallback = document.getElementById("manualFallback");
   originalFallback.href = fallback + location.search + location.hash;
   var controller = new AbortController();
-  var timeout = setTimeout(function () { controller.abort(); }, 14000);
+  var timeout = setTimeout(function () { controller.abort(); }, 18000);
+  document.getElementById("retryLoad").addEventListener("click", function(){location.reload();});
   fetch(endpoint, {method:"GET",mode:"cors",credentials:"omit",cache:"no-store",signal:controller.signal})
     .then(function (response) {
-      if (!response.ok || !(response.headers.get("content-type") || "").toLowerCase().includes("text/html"))
-        throw new Error("Member app is temporarily unavailable");
+      if (!response.ok) throw new Error("HTTP "+response.status);
+      // Supabase Edge Functions on their default domain may rewrite GET HTML to text/plain.
+      // Accept only text responses, then verify actual Starpoint HTML in prepare().
+      var mime = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+      if (mime !== "text/html" && mime !== "text/plain")
+        throw new Error("Unexpected member-app content type");
       return response.text();
     })
     .then(function (source) {
@@ -102,7 +115,13 @@ a{color:#f6d27f}
       document.write(page);
       document.close();
     })
-    .catch(function () { location.replace(fallback + location.search + location.hash); })
+    .catch(function (error) {
+      console.warn("Starpoint Member UI unavailable:", error && error.message || "connection error");
+      document.getElementById("loadingBar").hidden = true;
+      document.getElementById("loadError").hidden = false;
+      document.getElementById("retryLoad").hidden = false;
+      document.getElementById("fallbackNotice").hidden = false;
+    })
     .finally(function () { clearTimeout(timeout); });
 })();
 </script>
