@@ -139,6 +139,23 @@ async function run() {
   ensure(rendered.includes('/rest/v1/rpc/'), 'Member Supabase RPC requests not found.');
   ensure(rendered.includes('/functions/v1/member-auth'),
     'Member authentication endpoint missing.');
+  // Cireng Indi-style product contract: new UI releases must not silently
+  // drop core Member booking, payment, reward, or history integration.
+  const requiredMemberFlows = {
+    bookingQuote: 'member_booking_quote',
+    bookingCreate: 'member_create_booking_v2',
+    voucher: 'member_vouchers',
+    points: 'member_points',
+    voucherUse: 'member_use_voucher',
+    pointRedemption: 'member_redeem_points',
+    payment: 'member_submit_job_payment',
+    workHistory: 'member_history',
+    notifications: 'member_notifications',
+  };
+  for (const [feature, marker] of Object.entries(requiredMemberFlows)) {
+    ensure(rendered.includes(marker),
+      'Member feature contract missing: ' + feature + ' (' + marker + ')');
+  }
   ensure(rendered.length < 350000,
     'Website optimization failed: images might still be embedded in HTML.');
 
@@ -170,6 +187,7 @@ async function run() {
   console.log('PASS: Cireng-style trusted UI cache, expiry checks and rejection of tampered cache.');
   console.log('PASS: Supabase Member Auth allows the website origin.');
   console.log('PASS: Member data uses the same Supabase APIs as the APK.');
+  console.log('PASS: Booking, payments, vouchers, points, notifications, and history contracts remain present.');
 }
 
 run().catch((error) => {
