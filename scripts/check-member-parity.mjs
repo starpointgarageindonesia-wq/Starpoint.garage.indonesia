@@ -211,7 +211,7 @@ async function run() {
   console.log('PASS: Invalid upstream bodies are rejected and fallback is explicitly labeled.');
   console.log('PASS: Cireng-style trusted UI cache, expiry checks and rejection of tampered cache.');
   console.log('PASS: Supabase Member Auth allows the website origin.');
-  console.log('PASS: Member data uses the same Supabase APIs as the APK.');
+  console.log('PASS: Member website uses the active Starpoint Supabase APIs.');
   console.log('PASS: Booking, payments, vouchers, points, notifications, and history contracts remain present.');
 }
 

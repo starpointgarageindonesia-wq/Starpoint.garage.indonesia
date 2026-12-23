@@ -14,6 +14,7 @@ on:
       - scripts/check-member-home-service.mjs
       - scripts/check-member-benefits.mjs
       - scripts/check-member-work-sync.mjs
+      - scripts/check-role-backend-contract.mjs
       - public/assets/member-home-service.js
       - public/assets/member-benefits.js
       - public/assets/member-work-sync.js
@@ -40,3 +41,4 @@ jobs:
           node scripts/check-member-home-service.mjs
           node scripts/check-member-benefits.mjs
           node scripts/check-member-work-sync.mjs
+          node scripts/check-role-backend-contract.mjs
