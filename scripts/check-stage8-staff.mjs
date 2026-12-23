@@ -1,6 +1,8 @@
 /** Stage 8 read-only Owner and Technician health regression + live login smoke. */
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
+import {createHash} from "node:crypto";
+const sha256=(s)=>createHash("sha256").update(s).digest("hex");
 const github="https://raw.githubusercontent.com/starpointgarageindonesia-wq/Starpoint.garage.indonesia/";
 const origin="https://msvdxyicostwztisvbvl.supabase.co/functions/v1/";
 const roles=[["owner-app","deploy-owner-spg-2026"],["technician-app","deploy-teknisi-spg-2026"]];
@@ -115,6 +117,15 @@ for(const [role,base] of gateways){
       assert.equal(realSw.status,200,role+" public push Service Worker is not deployed");
       assert.ok((await realSw.text()).includes('addEventListener("push"'),
         role+" public push Service Worker has no push listener");
+      const publicClient=await remote(new URL("/spg-push-client.js",base).toString());
+      assert.equal(publicClient.status,200,role+" public push client is unavailable");
+      const client=await publicClient.text();
+      const expectedClient=await readFile("public/assets/spg-push-client-v3.js","utf8");
+      assert.equal(sha256(client),sha256(expectedClient),
+        role+" public Cloudflare push client is stale relative to the tested Member version");
+      assert.ok(client.includes("spgPushTest") && client.includes("permissionAttempt"),
+        role+" public Worker is missing the test button or click-gesture permission fix");
+      console.log("PASS:",role,"public opt-in client matches current tested Web Push version.");
       console.log("PASS:",role,"real Web Push Service Worker and opt-in button deployed.");
     } else {
       console.warn("WARNING:",role,"public web gateway health has not confirmed the new deploy (status",result.status,").");
