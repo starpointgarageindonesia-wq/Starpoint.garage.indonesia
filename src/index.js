@@ -45,8 +45,8 @@ function separateTechnicianPages(html){
   if(!html.includes(nav)||!html.includes(render))return html;
   html=html.replace('>Kasir</button>','>Dashboard</button>').replace('>Beranda</button>','>Dashboard</button>').replace(nav,additions+nav);
   html=html.replace('<h2>Kasir</h2><p>Transaksi dan pekerjaan hari ini</p>','<h2>Dashboard</h2><p>Ringkasan operasional hari ini</p>');
-  html=html.replace(render,render+"if(state.page==='cashier')p.innerHTML=cashierHTML();if(state.page==='bookings')p.innerHTML=bookingsHTML();if(state.page==='history')p.innerHTML=historyHTML();");
-  html=html.replace('<button data-page="account">',button('history','Riwayat','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')+'<button data-page="account">');
+  html=html.replace(render,render+"if(state.page==='cashier')p.innerHTML=cashierHTML();if(state.page==='bookings')p.innerHTML=bookingsHTML();");
+  // Completed transactions are available exclusively under Pekerjaan > Selesai.
   html=html.replace('function dashboardHTML(){',`function cashierHTML(){return '<div class="headline"><div><h2>Kasir</h2><p>Transaksi layanan</p></div></div><div class="pos-launch"><button class="btn btn-primary" data-act="newtx">+ Transaksi Baru</button><button class="btn btn-dark" data-act="scan">Scan Member</button></div><div class="section"><div class="section-title"><h3>Konfirmasi Pembayaran</h3></div><div class="list">'+(confirmationItems().map(confirmationCard).join('')||'<div class="empty">Tidak ada pembayaran menunggu konfirmasi.</div>')+'</div></div>';}
 function bookingsHTML(){return '<div class="headline"><div><h2>Booking</h2><p>Reservasi pelanggan</p></div><button class="refresh" data-act="refresh">↻</button></div><div class="list">'+(state.bookings.map(bookingCard).join('')||'<div class="empty">Tidak ada booking aktif.</div>')+'</div>';}
 function historyHTML(){return '<div class="headline"><div><h2>Riwayat</h2><p>Pekerjaan selesai yang tersedia</p></div><button class="refresh" data-act="refresh">↻</button></div><div class="list">'+(state.jobs.filter(j=>j.work_status==='completed').map(jobCard).join('')||'<div class="empty">Belum ada pekerjaan selesai.</div>')+'</div>';}
