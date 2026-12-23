@@ -1,7 +1,7 @@
 import {test,expect} from "@playwright/test";
 import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
-const source=readFileSync(resolve("public/assets/spg-push-client-v4.js"),"utf8");
+const source=readFileSync(resolve("public/assets/spg-push-client-v5.js"),"utf8");
 const project="https://msvdxyicostwztisvbvl.supabase.co/functions/v1/spg-web-push/";
 
 async function setup(page,{installed=true,pushSupported=true}={}){

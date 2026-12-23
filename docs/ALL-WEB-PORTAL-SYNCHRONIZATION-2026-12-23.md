@@ -14,7 +14,7 @@
 - `private.spg_push_subscriptions`, `private.spg_push_queue`, dan `private.spg_push_config` menyimpan data Web Push dan kunci privat **di backend**, tidak di browser/GitHub.
 - Edge Function `spg-web-push`: `/config` mengirim kunci publik VAPID; `/subscribe` dan `/unsubscribe` memerlukan JWT sah; `/test` memungkinkan tes dengan pembatasan 5 menit; `/deliver` hanya dapat dipanggil dengan token jadwal internal.
 - Cron `starpoint-web-push-dispatch` memeriksa antrean tiap menit. Pengiriman melalui protokol Web Push, walaupun tab website ditutup.
-- Member memuat `public/assets/spg-push-client-v4.js` (versi asset untuk menghindari cache lama); Owner/Teknisi melayani kode yang setara di `/spg-push-client.js` masing-masing. Izin hanya diminta setelah tombol ditekan. `public/spg-push-sw.js` menangani push dan klik notifikasi.
+- Member memuat `public/assets/spg-push-client-v5.js` (versi asset untuk menghindari cache lama); Owner/Teknisi melayani kode yang setara di `/spg-push-client.js` masing-masing. Izin hanya diminta setelah tombol ditekan. `public/spg-push-sw.js` menangani push dan klik notifikasi.
 - Owner dan Teknisi melayani Service Worker masing-masing di domain sendiri (scope tidak lintas subdomain).
 - **iPhone/iPad:** buka di Safari → Bagikan → Tambahkan ke Layar Utama → buka dari ikon Layar Utama → tekan **Aktifkan Notifikasi**. Situs tetap web, tidak memakai APK.
 - Pengujian API tanpa identitas (VAPID/CORS/penolakan anonim/cron) lulus. Pengujian *delivery* ke perangkat asli masih memerlukan pengguna aktif yang mengizinkan push.

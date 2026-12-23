@@ -127,7 +127,7 @@ for(const [role,base] of gateways){
       const publicClient=await remote(new URL("/spg-push-client.js",base).toString());
       assert.equal(publicClient.status,200,role+" public push client is unavailable");
       const client=await publicClient.text();
-      const expectedClient=await readFile("public/assets/spg-push-client-v4.js","utf8");
+      const expectedClient=await readFile("public/assets/spg-push-client-v5.js","utf8");
       assert.equal(sha256(client),sha256(expectedClient),
         role+" public Cloudflare push client is stale relative to the tested Member version");
       assert.ok(client.includes("spgPushTest") && client.includes("permissionAttempt"),
