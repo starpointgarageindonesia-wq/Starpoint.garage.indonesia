@@ -56,6 +56,18 @@ async function run() {
     'Voucher and Starpoint Point extension must be loaded by live and fallback Member.');
   ensure(portal.includes('member-work-sync.js') && backup.includes('member-work-sync.js'),
     'Member work status refresh must be loaded in live and fallback.');
+  ensure(portal.includes('member-security.js') && backup.includes('member-security.js'),
+    'Payment and session security module must be loaded in both Member versions.');
+  const security=await read('public/assets/member-security.js');
+  ensure(security.includes('secureProof') && security.includes('validatePayment') &&
+         security.includes('member_submit_booking_payment') &&
+         security.includes('member_submit_job_payment'), 'Member payment validation is incomplete.');
+  const headers=await read('public/_headers');
+  ensure(headers.includes('/member.html') && headers.includes('/member-backup.html') &&
+         headers.includes('Cache-Control: no-store') &&
+         headers.includes('X-Frame-Options: DENY') &&
+         headers.includes('Permissions-Policy: geolocation=(self), camera=(self)'),
+    'Security and privacy response headers missing.');
   const workSyncScript=await read('public/assets/member-work-sync.js');
   ensure(workSyncScript.includes('member_bookings') && workSyncScript.includes('member_history') &&
          workSyncScript.includes('member_notifications') && workSyncScript.includes('currentModalOpen()'),
@@ -159,6 +171,8 @@ async function run() {
     'Live Member did not load voucher/point protection.');
   ensure(rendered.includes('src="/assets/member-work-sync.js"'),
     'Live Member did not load status synchronization.');
+  ensure(rendered.includes('src="/assets/member-security.js"'),
+    'Live Member did not load payment protection.');
   ensure(rendered.includes('id="authScreen"') && rendered.includes('id="mainScreen"'),
     'Live Member login or dashboard missing.');
   ensure(rendered.includes('/rest/v1/rpc/'), 'Member Supabase RPC requests not found.');

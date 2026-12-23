@@ -96,7 +96,8 @@ a{color:#f6d27f}
     var homeService = '<scr' + 'ipt src="/assets/member-home-service.js" data-spg-home-service="v1"></scr' + 'ipt>';
     var benefits = '<scr' + 'ipt src="/assets/member-benefits.js" data-spg-benefits="v1"></scr' + 'ipt>';
     var workSync = '<scr' + 'ipt src="/assets/member-work-sync.js" data-spg-work-sync="v1"></scr' + 'ipt>';
-    page = page.replace(/<\/body>/i, benefits + homeService + workSync + routing + '</body>');
+    var security = '<scr' + 'ipt src="/assets/member-security.js" data-spg-security="v1"></scr' + 'ipt>';
+    page = page.replace(/<\/body>/i, benefits + homeService + workSync + security + routing + '</body>');
     return page;
   }
   // Cireng Indi-inspired recovery: cache ONLY verified live UI (no account/session data).
@@ -150,6 +151,10 @@ a{color:#f6d27f}
                'name="spg-ui-source" content="cached-supabase"')
       .replace(/<\/head>/i, style + '</head>')
       .replace(/<\/body>/i, banner + '</body>');
+    if (cached.indexOf('src="/assets/member-security.js"') === -1) {
+      cached = cached.replace(/<\/body>/i,
+        '<scr' + 'ipt src="/assets/member-security.js" data-spg-security="v1"></scr' + 'ipt></body>');
+    }
     document.open();
     document.write(cached);
     document.close();
