@@ -54,6 +54,12 @@ async function run() {
   ensure(backup.includes('member-home-service.js'), 'Member backup lacks home-service booking fields.');
   ensure(portal.includes('member-benefits.js') && backup.includes('member-benefits.js'),
     'Voucher and Starpoint Point extension must be loaded by live and fallback Member.');
+  ensure(portal.includes('member-work-sync.js') && backup.includes('member-work-sync.js'),
+    'Member work status refresh must be loaded in live and fallback.');
+  const workSyncScript=await read('public/assets/member-work-sync.js');
+  ensure(workSyncScript.includes('member_bookings') && workSyncScript.includes('member_history') &&
+         workSyncScript.includes('member_notifications') && workSyncScript.includes('currentModalOpen()'),
+    'Status refresh must use existing protected Supabase RPCs and preserve open sheets.');
   const benefitScript = await read('public/assets/member-benefits.js');
   ensure(benefitScript.includes('validateBenefits') &&
          benefitScript.includes('Pakai untuk Booking Baru') &&
@@ -151,6 +157,8 @@ async function run() {
     'Live Member did not load Home Service booking controls.');
   ensure(rendered.includes('src="/assets/member-benefits.js"'),
     'Live Member did not load voucher/point protection.');
+  ensure(rendered.includes('src="/assets/member-work-sync.js"'),
+    'Live Member did not load status synchronization.');
   ensure(rendered.includes('id="authScreen"') && rendered.includes('id="mainScreen"'),
     'Live Member login or dashboard missing.');
   ensure(rendered.includes('/rest/v1/rpc/'), 'Member Supabase RPC requests not found.');

@@ -95,7 +95,8 @@ a{color:#f6d27f}
       '}catch(e){}})();' + '</scr' + 'ipt>';
     var homeService = '<scr' + 'ipt src="/assets/member-home-service.js" data-spg-home-service="v1"></scr' + 'ipt>';
     var benefits = '<scr' + 'ipt src="/assets/member-benefits.js" data-spg-benefits="v1"></scr' + 'ipt>';
-    page = page.replace(/<\/body>/i, benefits + homeService + routing + '</body>');
+    var workSync = '<scr' + 'ipt src="/assets/member-work-sync.js" data-spg-work-sync="v1"></scr' + 'ipt>';
+    page = page.replace(/<\/body>/i, benefits + homeService + workSync + routing + '</body>');
     return page;
   }
   // Cireng Indi-inspired recovery: cache ONLY verified live UI (no account/session data).
