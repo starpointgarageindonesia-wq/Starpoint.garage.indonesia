@@ -41,6 +41,7 @@ function separateTechnicianPages(html){
   const button=(page,label,path)=>'<button data-page="'+page+'">'+icon(path)+label+'</button>';
   const additions=button('cashier','Kasir','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>')+button('bookings','Booking','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/>');
   const render="if(state.page==='jobs')p.innerHTML=jobsHTML();";
+  html=html.replace(/(<button\s+data-page="dashboard"[^>]*>[\s\S]*?<\/i>)[^<]*(<\/button>)/, '$1Dashboard$2');
   if(!html.includes(nav)||!html.includes(render))return html;
   html=html.replace('>Kasir</button>','>Dashboard</button>').replace('>Beranda</button>','>Dashboard</button>').replace(nav,additions+nav);
   html=html.replace('<h2>Kasir</h2><p>Transaksi dan pekerjaan hari ini</p>','<h2>Dashboard</h2><p>Ringkasan operasional hari ini</p>');
@@ -53,6 +54,7 @@ function dashboardHTML(){`);
   html=html.replace('<div class="pos-launch"><button class="btn btn-primary" data-act="newtx">+ Transaksi Baru</button><button class="btn btn-dark" data-act="scan">Scan Member</button><button class="btn btn-dark" data-act="jobs">Pekerjaan &amp; Pembayaran</button></div>','');
   return html;
 }
+const DASHBOARD_LABEL_FIX = "(function(){function fix(){var nav=document.querySelector('.nav');if(!nav)return;var dash=nav.querySelector('[data-page=\"dashboard\"]');if(dash&&dash.lastChild&&dash.lastChild.nodeType===3&&dash.lastChild.textContent.trim()!=='Dashboard')dash.lastChild.textContent='Dashboard';var page=document.querySelector('#page');if(dash&&dash.classList.contains('active')&&page){var h=page.querySelector('.headline h2');if(h&&h.textContent==='Kasir')h.textContent='Dashboard';}}function start(){fix();var root=document.querySelector('#app');if(root)new MutationObserver(fix).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();})();";
 const pageHeaders = {
   "Content-Type": "text/html; charset=utf-8",
   "Cache-Control": "no-store, no-cache, must-revalidate",
@@ -105,7 +107,7 @@ export default {
         });
       let result = separateTechnicianPages(simplifyTechnicianHtml(html)).replace('<base href="' + APP_BASE + '">', '<base href="/">');
       // Only linkify displayed Sharelok notes in the staff browser; no data leaves this portal.
-      const injection = '<style data-spg-technician-pos="v7">' + TECHNICIAN_POS_CSS + '</style>' + '<script data-spg-staff-shareloc="v1">' + STAFF_LINKIFIER + '</script>';
+      const injection = '<style data-spg-technician-pos="v8">' + TECHNICIAN_POS_CSS + '</style>' + '<script data-spg-staff-shareloc="v1">' + STAFF_LINKIFIER + '</script>' + '<script data-spg-dashboard-fix="v8">' + DASHBOARD_LABEL_FIX + '</script>';
       if (/<\/body>/i.test(result)) result = result.replace(/<\/body>/i, injection + '</body>');
       else if (/<\/html>/i.test(result)) result = result.replace(/<\/html>/i, injection + '</html>');
       else result += injection;
