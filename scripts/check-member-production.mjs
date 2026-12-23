@@ -54,12 +54,15 @@ assert.ok(portal.body.includes("member-home-service.js") && portal.body.includes
   "Public Member is missing Home Service or work-status sync.");
 const assets=[
  "member-ux.js","member-ux.css","member-security.js","member-home-service.js",
- "member-work-sync.js","member-benefits.js","spg-push-client.js"
+ "member-work-sync.js","member-benefits.js","spg-push-client-v3.js"
 ];
 for(const asset of assets){
   const path="/assets/"+asset;
   const {body}=await fetchPublic(path);
   const expected=await readFile(resolve("public/assets",asset),"utf8");
+  if(sha(body)!==sha(expected))
+    console.error("DEPLOYMENT MISMATCH",asset,"publicHash",sha(body),
+      "sourceHash",sha(expected),"publicBytes",body.length,"sourceBytes",expected.length);
   assert.equal(sha(body),sha(expected),
     "Public asset "+asset+" is not the currently tested GitHub source (deployment mismatch).");
 }

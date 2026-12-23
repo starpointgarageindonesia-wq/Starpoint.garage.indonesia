@@ -102,7 +102,7 @@ a{color:#f6d27f}
     var workSync = '<scr' + 'ipt src="/assets/member-work-sync.js" data-spg-work-sync="v1"></scr' + 'ipt>';
     var security = '<scr' + 'ipt src="/assets/member-security.js" data-spg-security="v1"></scr' + 'ipt>';
     var ux = '<scr' + 'ipt src="/assets/member-ux.js" data-spg-ux="v1"></scr' + 'ipt>';
-    var push = '<scr' + 'ipt src="/assets/spg-push-client.js" data-spg-web-push="v1"></scr' + 'ipt>';
+    var push = '<scr' + 'ipt src="/assets/spg-push-client-v3.js" data-spg-web-push="v1"></scr' + 'ipt>';
     // Avoid double execution when upstream HTML already includes extensions.
     var additions = [
       ['member-benefits.js', benefits],
@@ -110,7 +110,7 @@ a{color:#f6d27f}
       ['member-work-sync.js', workSync],
       ['member-security.js', security],
       ['member-ux.js', ux],
-      ['spg-push-client.js', push]
+      ['spg-push-client-v3.js', push]
     ].map(function(entry){
       return page.includes('src="/assets/' + entry[0] + '"') ? '' : entry[1];
     }).join('');
@@ -180,9 +180,9 @@ a{color:#f6d27f}
         '<scr' + 'ipt src="/assets/member-ux.js" data-spg-ux="v1"></scr' + 'ipt></body>');
     if(cached.indexOf('href="/spg-member.webmanifest"')===-1)
       cached=cached.replace(/<\/head>/i, '<link rel="manifest" href="/spg-member.webmanifest"></head>');
-    if(cached.indexOf('src="/assets/spg-push-client.js"')===-1)
+    if(cached.indexOf('src="/assets/spg-push-client-v3.js"')===-1)
       cached=cached.replace(/<\/body>/i,
-        '<scr' + 'ipt src="/assets/spg-push-client.js" data-spg-web-push="v1"></scr' + 'ipt></body>');
+        '<scr' + 'ipt src="/assets/spg-push-client-v3.js" data-spg-web-push="v1"></scr' + 'ipt></body>');
     document.open();
     document.write(cached);
     document.close();
