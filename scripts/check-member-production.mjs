@@ -48,6 +48,15 @@ const main=(await fetchPublic("/")).body;
 assert.ok(/href=["']\/member\.html["']/.test(main),
   "The main Starpoint website must link to Member.");
 const portal=await fetchPublic("/member.html");
+const portalSource=await readFile(resolve("public/member.html"),"utf8");
+console.log("DEPLOYED MEMBER LOADER",{
+  publicHash:sha(portal.body),
+  repoHash:sha(portalSource),
+  versionedPushOnPublic:portal.body.includes("spg-push-client-v3.js"),
+  versionedPushOnRepo:portalSource.includes("spg-push-client-v3.js")
+});
+assert.ok(portal.body.includes("spg-push-client-v3.js"),
+  "Live Member loader still references the old Web Push script; Cloudflare main deploy is stale.");
 assert.ok(portal.body.includes("member-ux.js") && portal.body.includes("member-security.js"),
   "Public Member is still using an outdated loader: Stage 5/6 scripts are missing.");
 assert.ok(portal.body.includes("member-home-service.js") && portal.body.includes("member-work-sync.js"),
