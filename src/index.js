@@ -1,5 +1,4 @@
-// Starpoint Garage owner-spg — proxy resmi ke aplikasi Supabase aktif.
-// Sumber UI dan logika tetap di Supabase agar sinkron dengan APK.
+// Starpoint Garage Owner — web-only proxy with truthful upstream health.
 const APP_URL = "https://msvdxyicostwztisvbvl.supabase.co/functions/v1/owner-app/";
 const APP_BASE = "/functions/v1/owner-app/";
 const pageHeaders = {
@@ -10,31 +9,61 @@ const pageHeaders = {
   "X-Frame-Options": "DENY",
   "X-Robots-Tag": "noindex, nofollow, noarchive"
 };
+const healthHeaders = {
+  "Content-Type": "application/json; charset=utf-8",
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff"
+};
+async function readUpstreamHtml() {
+  const controller = new AbortController();
+  const deadline = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(APP_URL, {
+      method: "GET", redirect: "follow", cache: "no-store",
+      headers: { "Accept": "text/html, text/plain;q=0.9" },
+      signal: controller.signal
+    });
+    if (!response.ok) throw new Error("UPSTREAM_HTTP_ERROR");
+    // Supabase Edge Functions can send HTML with text/plain MIME.
+    const mime = (response.headers.get("content-type") || "").toLowerCase().split(";")[0].trim();
+    if (mime !== "text/html" && mime !== "text/plain") throw new Error("UPSTREAM_INVALID_MIME");
+    const html = await response.text();
+    if (html.length < 1500 || html.length > 2000000 ||
+        !/<html[\s>]/i.test(html) || !/<\/html>/i.test(html) ||
+        !/star\s*point|starpoint/i.test(html))
+      throw new Error("UPSTREAM_INVALID_HTML");
+    return html;
+  } finally {
+    clearTimeout(deadline);
+  }
+}
 export default {
   async fetch(request) {
     const url = new URL(request.url);
-    if (request.method !== "GET" && request.method !== "HEAD") {
-      return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
-    }
-    const isHealth = url.pathname === "/health";
-    const upstream = new URL(isHealth ? "health" : "", APP_URL);
-    if (isHealth) {
-      return new Response(JSON.stringify({ ok: true, app: "owner-app" }), {
-        headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
+    const health = url.pathname === "/health";
+    if (request.method !== "GET" && request.method !== "HEAD")
+      return new Response("Method Not Allowed", {
+        status: 405, headers: { "Allow": "GET, HEAD", "Cache-Control": "no-store" }
       });
-    }
-    let response;
     try {
-      response = await fetch(upstream.toString(), { method: "GET", redirect: "follow" });
+      const html = await readUpstreamHtml();
+      if (health) return new Response(request.method === "HEAD" ? null :
+        JSON.stringify({ ok: true, app: "owner-app", upstream: "verified" }), {
+          status: 200, headers: healthHeaders
+        });
+      const result = html.replace('<base href="' + APP_BASE + '">', '<base href="/">');
+      return new Response(request.method === "HEAD" ? null : result, {
+        status: 200, headers: pageHeaders
+      });
     } catch (_) {
-      return new Response("Aplikasi belum dapat dihubungi. Coba lagi.", { status: 502, headers: { "Cache-Control": "no-store" } });
+      if (health) return new Response(request.method === "HEAD" ? null :
+        JSON.stringify({ ok: false, app: "owner-app", upstream: "unavailable" }), {
+          status: 503, headers: healthHeaders
+        });
+      return new Response(request.method === "HEAD" ? null :
+        "Portal Starpoint sedang tidak tersedia. Coba lagi.", {
+          status: 502, headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" }
+        });
     }
-    if (!response.ok) {
-      return new Response("Aplikasi sedang tidak tersedia.", { status: 502, headers: { "Cache-Control": "no-store" } });
-    }
-    let html = await response.text();
-    // Aplikasi aslinya menggunakan base path Supabase; pada subdomain harus memakai root.
-    html = html.replace('<base href="' + APP_BASE + '">', '<base href="/">');
-    return new Response(request.method === "HEAD" ? null : html, { status: 200, headers: pageHeaders });
   }
 };
