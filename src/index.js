@@ -55,7 +55,17 @@ function dashboardHTML(){`);
   return html;
 }
 const DASHBOARD_LABEL_FIX = "(function(){function fix(){var nav=document.querySelector('.nav');if(!nav)return;var dash=nav.querySelector('[data-page=\"dashboard\"]');if(dash&&dash.lastChild&&dash.lastChild.nodeType===3&&dash.lastChild.textContent.trim()!=='Dashboard')dash.lastChild.textContent='Dashboard';var page=document.querySelector('#page');if(dash&&dash.classList.contains('active')&&page){var h=page.querySelector('.headline h2');if(h&&h.textContent==='Kasir')h.textContent='Dashboard';}}function start(){fix();var root=document.querySelector('#app');if(root)new MutationObserver(fix).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();})();";
+function phoneMemberSearch(html){
+html=html.replace("Kode member manual</label><input id=\"manualQr\" placeholder=\"SPG-M-... atau hasil QR\">","Nomor WhatsApp Member</label><input id=\"manualQr\" type=\"tel\" inputmode=\"tel\" autocomplete=\"tel\" placeholder=\"08xxxxxxxxxx\">");
+html=html.replace("if(a==='manualqr')await lookupQr($('#manualQr').value);","if(a==='manualqr')await lookupPhone($('#manualQr').value);");
+html=html.replace("function bindPage(){","function bindPage(){const phone=$('#manualQr');if(phone)phone.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();document.querySelector('[data-act=manualqr]').click();}};");
+html=html.replace("async function lookupQr(value){","function normalizeMemberPhone(v){let n=String(v||'').replace(/[^0-9]/g,'');if(n.startsWith('62'))n='0'+n.slice(2);else if(n.startsWith('8'))n='0'+n;return n;}\nasync function lookupPhone(value){const q=normalizeMemberPhone(value);const msg=$('#scanMsg');if(!/^08[0-9]{7,12}$/.test(q)){msg.textContent='Masukkan nomor WhatsApp yang valid.';return;}const btn=document.querySelector('[data-act=manualqr]');if(btn)btn.disabled=true;try{msg.textContent='Mencari member…';const matches=new Map();for(const term of [q,'62'+q.slice(1),'+62'+q.slice(1),q.slice(1)]){const d=await rpc('technician_search_members',{p_query:term,p_limit:100});for(const m of d.members||[]){if(normalizeMemberPhone(m.phone)===q)matches.set(m.id,m);}}if(!matches.size){msg.textContent='Member tidak ditemukan.';return;}if(matches.size>1){msg.textContent='Ada beberapa member dengan nomor ini. Pilih melalui menu Member.';return;}stopScanner();msg.textContent='';await openMember(matches.values().next().value.id);}catch(e){msg.textContent=errText(e);}finally{if(btn)btn.disabled=false;}}\nasync function lookupQr(value){");
+html=html.replace("Gunakan kode member manual.","Cari member menggunakan nomor WhatsApp.");
+html=html.replace("Kamera aktif. Pemindai QR otomatis belum didukung WebView ini; gunakan kode member manual.","Scan QR otomatis tidak didukung browser ini. Cari menggunakan nomor WhatsApp.");
+return html;
+}
 function inlineCashier(html){
+html=phoneMemberSearch(html);
   const go="if(page==='scan')requestAnimationFrame(()=>startScanner());";
   const sheet="function openSheet(html){";
   const render="if(state.page==='cashier')p.innerHTML=cashierHTML();";
