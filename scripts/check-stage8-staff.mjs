@@ -80,6 +80,7 @@ const gateways=[
   ["owner-app","https://owner.starpointgarage.com"],
   ["technician-app",process.env.SPG_TECHNICIAN_ORIGIN || "https://teknisi.starpointgarage.com"]
 ];
+const deploymentFailures=[];
 for(const [role,base] of gateways){
   try {
     const target=new URL("/health",base);
@@ -98,9 +99,13 @@ for(const [role,base] of gateways){
       console.log("PASS:",role,"staff Sharelok helper is live on Cloudflare.");
     } else {
       console.warn("WARNING:",role,"public web gateway health has not confirmed the new deploy (status",result.status,").");
+      deploymentFailures.push(role+": health mismatch");
     }
   }catch(error){
     console.warn("WARNING:",role,"custom-domain health or Sharelok deployment not verified:",String(error.message).slice(0,150));
+    deploymentFailures.push(role+": public deployment incomplete");
   }
 }
-console.log("PASS: Stage 8 staff web preflight completed, no transaction created.");
+assert.equal(deploymentFailures.length,0,
+  "Stage 8 NO-GO: staff web deploy not fully verified: "+deploymentFailures.join(", "));
+console.log("PASS: Stage 8 staff web preflight and both custom-domain Sharelok deployments verified, no transaction created.");
