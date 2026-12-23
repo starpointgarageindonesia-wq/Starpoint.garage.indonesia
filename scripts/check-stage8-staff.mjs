@@ -69,7 +69,7 @@ for(const [role,branch] of roles){
     mapsLink:/sharelok|google\.com\/maps|maps\.app\.goo\.gl/i.test(html),
     workStatus:/work_status|in_progress|selesai/i.test(html)
   };
-  console.log("INFO:",role,"static UI markers",JSON.stringify(hints));
+  console.log("INFO:",role,"static UI markers",JSON.stringify({...hints,hasClosingBody:/<\\/body>/i.test(html)}));
   if(!hints.bookingNotes || !hints.mapsLink)
     console.warn("WARNING:",role,
       "Home Service address/share-location display is NOT demonstrated by public UI code; manual authenticated test remains mandatory.");
