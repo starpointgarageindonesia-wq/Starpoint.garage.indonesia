@@ -52,10 +52,10 @@ const portalSource=await readFile(resolve("public/member.html"),"utf8");
 console.log("DEPLOYED MEMBER LOADER",{
   publicHash:sha(portal.body),
   repoHash:sha(portalSource),
-  versionedPushOnPublic:portal.body.includes("spg-push-client-v3.js"),
-  versionedPushOnRepo:portalSource.includes("spg-push-client-v3.js")
+  versionedPushOnPublic:portal.body.includes("spg-push-client-v4.js"),
+  versionedPushOnRepo:portalSource.includes("spg-push-client-v4.js")
 });
-assert.ok(portal.body.includes("spg-push-client-v3.js"),
+assert.ok(portal.body.includes("spg-push-client-v4.js"),
   "Live Member loader still references the old Web Push script; Cloudflare main deploy is stale.");
 assert.ok(portal.body.includes("member-ux.js") && portal.body.includes("member-security.js"),
   "Public Member is still using an outdated loader: Stage 5/6 scripts are missing.");
@@ -63,7 +63,7 @@ assert.ok(portal.body.includes("member-home-service.js") && portal.body.includes
   "Public Member is missing Home Service or work-status sync.");
 const assets=[
  "member-ux.js","member-ux.css","member-security.js","member-home-service.js",
- "member-work-sync.js","member-benefits.js","spg-push-client-v3.js"
+ "member-work-sync.js","member-benefits.js","spg-push-client-v4.js"
 ];
 for(const asset of assets){
   const path="/assets/"+asset;

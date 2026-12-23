@@ -21,7 +21,7 @@
   X-Frame-Options: DENY
   Content-Security-Policy: base-uri 'self'; frame-ancestors 'none'; object-src 'none'
 
-/assets/spg-push-client-v3.js
+/assets/spg-push-client-v4.js
   Cache-Control: no-store, max-age=0, must-revalidate
   X-Content-Type-Options: nosniff
 
@@ -30,5 +30,9 @@
   X-Content-Type-Options: nosniff
 
 /spg-member.webmanifest
+  Cache-Control: no-store, max-age=0, must-revalidate
+  X-Content-Type-Options: nosniff
+
+/assets/spg-push-client-v4.js
   Cache-Control: no-store, max-age=0, must-revalidate
   X-Content-Type-Options: nosniff
