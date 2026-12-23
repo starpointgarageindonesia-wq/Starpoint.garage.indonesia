@@ -57,6 +57,7 @@
   async function syncState(){
     var btn=document.getElementById("spgPushToggle");
     if(!btn)return;
+    var testButton=document.getElementById("spgPushTest");
     if(!supported()){
       btn.disabled=true;btn.textContent="Notifikasi tidak tersedia";
       status("Gunakan browser yang mendukung Web Push melalui HTTPS.",true);
@@ -72,6 +73,7 @@
       var reg=await navigator.serviceWorker.getRegistration(path());
       var sub=reg&&await reg.pushManager.getSubscription();
       btn.textContent=buttonText(!!sub);
+      if(testButton)testButton.hidden=!sub;
       if(sub)status("Notifikasi web aktif di perangkat ini.");
       else if(Notification.permission==="denied")status("Izin notifikasi diblokir. Ubah di pengaturan browser.",true);
       else status("Terima booking dan pembaruan pekerjaan meskipun website ditutup.");
@@ -137,6 +139,19 @@
     }catch(e){status(shortError(e),true);}
     finally{BUSY=false;btn.disabled=false;await syncState();}
   }
+  async function sendTest(){
+    var btn=document.getElementById("spgPushTest");
+    if(!btn||BUSY)return;
+    BUSY=true;btn.disabled=true;
+    try{
+      var t=token();
+      if(!t)throw Error("AUTH_REQUIRED");
+      var result=await post("/test",{role:ROLE},t);
+      if(!result.ok||!result.queued)throw Error("No subscribed devices");
+      status("Notifikasi uji dijadwalkan. Boleh tutup website; periksa pemberitahuan dalam beberapa saat.");
+    }catch(e){status(shortError(e)+" Jika baru mengirim tes, tunggu 5 menit sebelum mencoba lagi.",true);}
+    finally{BUSY=false;btn.disabled=false;}
+  }
   function logoutHook(){
     if(typeof window.clearSession!=="function"||window.clearSession.__spgPushWrapped)return;
     var original=window.clearSession;
@@ -170,7 +185,12 @@
     btn.type="button";btn.id="spgPushToggle";btn.textContent="Aktifkan notifikasi";
     btn.style.cssText="min-height:39px;padding:8px 11px;background:#342428;color:#f8e7c0;border:1px solid #b99052;border-radius:10px;font:700 12px system-ui,sans-serif;cursor:pointer;touch-action:manipulation;";
     btn.addEventListener("click",toggle);
-    bar.appendChild(message);bar.appendChild(btn);
+    var test=document.createElement("button");
+    test.type="button";test.id="spgPushTest";test.textContent="Tes Notifikasi";
+    test.hidden=true;
+    test.style.cssText="min-height:39px;padding:8px 10px;background:#222124;color:#f8e7c0;border:1px solid #69605a;border-radius:10px;font:650 11px system-ui,sans-serif;cursor:pointer;touch-action:manipulation;";
+    test.addEventListener("click",sendTest);
+    bar.appendChild(message);bar.appendChild(test);bar.appendChild(btn);
     header.insertAdjacentElement("afterend",bar);
     syncState();
   }
