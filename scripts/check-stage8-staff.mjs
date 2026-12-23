@@ -1,0 +1,52 @@
+/** Stage 8 read-only Owner and Technician health regression + live login smoke. */
+import assert from "node:assert/strict";
+const github="https://raw.githubusercontent.com/starpointgarageindonesia-wq/Starpoint.garage.indonesia/";
+const origin="https://msvdxyicostwztisvbvl.supabase.co/functions/v1/";
+const roles=[["owner-app","deploy-owner-spg-2026"],["technician-app","deploy-teknisi-spg-2026"]];
+const actualFetch=globalThis.fetch;
+async function remote(url){
+  const controller=new AbortController(),clock=setTimeout(()=>controller.abort(),18000);
+  try{return await actualFetch(url,{redirect:"error",signal:controller.signal});}
+  finally{clearTimeout(clock);}
+}
+for(const [role,branch] of roles){
+  const fetched=await remote(github+branch+"/src/index.js");
+  assert.equal(fetched.status,200,role+" source is missing");
+  const source=await fetched.text();
+  assert.ok(source.includes('const APP_URL = "'+origin+role+'/";'),role+" targets wrong backend");
+  assert.ok(!source.includes("service_role"),role+" source must not expose secrets");
+  const worker=(await import("data:text/javascript,"+encodeURIComponent(source))).default;
+  const url="https://staff.example.invalid";
+  const fixture='<!doctype html><html><head><title>Starpoint '+role+'</title><base href="/functions/v1/'+role+'/"></head><body>'+("Starpoint Garage ".repeat(120))+'</body></html>';
+  try{
+    globalThis.fetch=async()=>new Response(fixture,{status:200,headers:{"content-type":"text/plain"}});
+    let r=await worker.fetch(new Request(url+"/health"));
+    assert.equal(r.status,200,role+" healthy backend should give 200");
+    assert.equal((await r.json()).upstream,"verified");
+    r=await worker.fetch(new Request(url+"/"));
+    assert.equal(r.status,200);
+    assert.ok((await r.text()).includes('<base href="/">'));
+    assert.ok((r.headers.get("cache-control")||"").includes("no-store"));
+    assert.equal((await worker.fetch(new Request(url+"/",{method:"POST"}))).status,405);
+    globalThis.fetch=async()=>new Response("Backend down",{status:503,headers:{"content-type":"text/plain"}});
+    r=await worker.fetch(new Request(url+"/health"));
+    assert.equal(r.status,503,role+" false-healthy during outage");
+    assert.equal((await r.json()).ok,false);
+    assert.equal((await worker.fetch(new Request(url+"/"))).status,502);
+    globalThis.fetch=async()=>new Response('{"error":"bad response"}',{status:200,headers:{"content-type":"application/json"}});
+    assert.equal((await worker.fetch(new Request(url+"/health"))).status,503);
+    globalThis.fetch=async()=>{throw Error("Network outage")};
+    assert.equal((await worker.fetch(new Request(url+"/health"))).status,503);
+  }finally{globalThis.fetch=actualFetch;}
+  console.log("PASS:",role,"health rejects upstream outage, bad MIME and network errors.");
+  // No Authorization header; no user session; no data mutation.
+  const live=await remote(origin+role+"/");
+  assert.equal(live.status,200,role+" public login UI not responding");
+  const mime=(live.headers.get("content-type")||"").split(";")[0].toLowerCase();
+  assert.ok(["text/plain","text/html"].includes(mime),role+" unexpected MIME");
+  const html=await live.text();
+  assert.ok(html.length>1500&&html.length<2000000&&/<html[\s>]/i.test(html)&&/<\/html>/i.test(html)&&/starpoint|star\s*point/i.test(html),role+" login UI invalid");
+  assert.ok(/masuk|login|password/i.test(html),role+" login form marker absent");
+  console.log("PASS:",role,"live staff login HTML reachable read-only.");
+}
+console.log("PASS: Stage 8 staff web preflight completed, no transaction created.");

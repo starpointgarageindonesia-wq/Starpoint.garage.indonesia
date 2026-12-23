@@ -1,0 +1,28 @@
+name: Starpoint Staff web operational checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/stage8-staff-ops.yml"
+      - "scripts/check-stage8-staff.mjs"
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-staff:
+    name: Owner and Technician UI health and gateway regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify all roles use same production backend
+        run: node scripts/check-role-backend-contract.mjs
+      - name: Read-only upstream UI + Staff Worker outage tests
+        run: node scripts/check-stage8-staff.mjs
