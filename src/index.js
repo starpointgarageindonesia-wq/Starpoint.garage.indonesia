@@ -64,7 +64,16 @@ html=html.replace("Gunakan kode member manual.","Cari member menggunakan nomor W
 html=html.replace("Kamera aktif. Pemindai QR otomatis belum didukung WebView ini; gunakan kode member manual.","Scan QR otomatis tidak didukung browser ini. Cari menggunakan nomor WhatsApp.");
 return html;
 }
+function reuseScannerCamera(html){
+html=html.replace("const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:1280}},audio:false});","const stream=await spgCameraStream();if(state.page!=='scan'){stream.getVideoTracks().forEach(t=>t.enabled=false);return;}stream.getVideoTracks().forEach(t=>t.enabled=true);");
+html=html.replace("state.scanner.getTracks().forEach(t=>t.stop());state.scanner=null;","state.scanner.getTracks().forEach(t=>t.enabled=false);state.scanner=null;");
+html=html.replace("async function startScanner(){","let spgCamera=null,spgCameraPending=null,spgCameraDenied=false;\nasync function spgCameraStream(){if(spgCamera?.getVideoTracks().some(t=>t.readyState==='live'))return spgCamera;if(spgCameraDenied)throw new Error('Izin kamera belum diberikan');if(!spgCameraPending)spgCameraPending=navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:1280}},audio:false}).then(s=>{spgCamera=s;return s;}).catch(e=>{if(e.name==='NotAllowedError')spgCameraDenied=true;throw e;}).finally(()=>{spgCameraPending=null;});return spgCameraPending;}\nfunction spgReleaseCamera(){stopScanner();if(spgCamera){spgCamera.getTracks().forEach(t=>t.stop());spgCamera=null;}}\nwindow.addEventListener('pagehide',spgReleaseCamera);\ndocument.addEventListener('visibilitychange',()=>{if(document.hidden)spgReleaseCamera();});\nasync function startScanner(){");
+html=html.replace("if(a==='restartscan'){stopScanner();await startScanner();}","if(a==='restartscan'){spgCameraDenied=false;stopScanner();await startScanner();}");
+html=html.replace("if(a==='logout')logout();","if(a==='logout'){spgReleaseCamera();logout();}");
+return html;
+}
 function inlineCashier(html){
+html=reuseScannerCamera(html);
 html=phoneMemberSearch(html);
   const go="if(page==='scan')requestAnimationFrame(()=>startScanner());";
   const sheet="function openSheet(html){";
