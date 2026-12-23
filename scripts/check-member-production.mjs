@@ -1,0 +1,61 @@
+/**
+ * Stage 7 — read-only public deployment verification.
+ * Never signs in, uploads files, or invokes mutation RPCs.
+ * This compares GitHub main's expected files against the actual public website.
+ */
+import {readFile} from "node:fs/promises";
+import {resolve} from "node:path";
+import {strict as assert} from "node:assert";
+import {createHash} from "node:crypto";
+
+const base=(process.env.SPG_PUBLIC_ORIGIN||"https://starpointgarage.com").replace(/\/+$/,"");
+const agent="Starpoint-Garage-Release-Smoke/7.0";
+const outputs=[];
+function sha(data){return createHash("sha256").update(data).digest("hex").slice(0,12);}
+async function fetchPublic(path) {
+  const url=new URL(path,base+"/");
+  assert.equal(url.origin,base,"Refuse external redirects and cross-origin URLs");
+  const controller=new AbortController();
+  const t=setTimeout(()=>controller.abort(),20000);
+  try{
+    const r=await fetch(url,{
+      redirect:"manual",signal:controller.signal,
+      headers:{"User-Agent":agent,"Accept":"text/html, text/css, application/javascript, */*"}
+    });
+    assert.equal(r.status,200,"Public "+path+" must respond HTTP 200 (actual "+r.status+")");
+    const type=r.headers.get("content-type")||"";
+    assert.ok(!type.includes("application/json"),"Public "+path+" returned JSON");
+    const body=await r.text();
+    assert.ok(body.length>100,"Public "+path+" returned an empty response");
+    outputs.push({path,bytes:Buffer.byteLength(body),sha:sha(body)});
+    return {body,headers:r.headers,type};
+  }finally{clearTimeout(t);}
+}
+const main=(await fetchPublic("/")).body;
+assert.ok(/href=["']\/member\.html["']/.test(main),
+  "The main Starpoint website must link to Member.");
+const portal=await fetchPublic("/member.html");
+assert.ok(portal.body.includes("member-ux.js") && portal.body.includes("member-security.js"),
+  "Public Member is still using an outdated loader: Stage 5/6 scripts are missing.");
+assert.ok(portal.body.includes("member-home-service.js") && portal.body.includes("member-work-sync.js"),
+  "Public Member is missing Home Service or work-status sync.");
+const assets=[
+ "member-ux.js","member-ux.css","member-security.js","member-home-service.js",
+ "member-work-sync.js","member-benefits.js"
+];
+for(const asset of assets){
+  const path="/assets/"+asset;
+  const {body}=await fetchPublic(path);
+  const expected=await readFile(resolve("public/assets",asset),"utf8");
+  assert.equal(sha(body),sha(expected),
+    "Public asset "+asset+" is not the currently tested GitHub source (deployment mismatch).");
+}
+const backup=(await fetchPublic("/member-backup.html")).body;
+assert.ok(backup.includes('spg-ui-source" content="fallback-snapshot"') &&
+          backup.includes("member-ux.js"),
+  "Fallback page is missing version labeling or the Stage 6 improvements.");
+console.log("PASS: Starpoint public site routes Member to the correct web portal.");
+console.log("PASS: Six protected Member assets match GitHub main by SHA-256.");
+console.log("PASS: Member fallback is labeled and linked to the current web extensions.");
+console.log("Public deployment summary (no user data):");
+console.log(JSON.stringify(outputs,null,2));

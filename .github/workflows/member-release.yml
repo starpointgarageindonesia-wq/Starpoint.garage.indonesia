@@ -1,0 +1,55 @@
+name: Starpoint Member release smoke (read-only and synthetic E2E)
+on:
+  push:
+    branches: [main]
+    paths:
+      - "public/**"
+      - "scripts/check-member-production.mjs"
+      - "tests/e2e/**"
+      - "playwright.config.mjs"
+      - ".github/workflows/member-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production:
+    name: Check real deployed website and assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Read-only public domain check
+        run: node scripts/check-member-production.mjs
+
+  browser:
+    name: Chromium phone and tablet synthetic Member flows
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned browser test runner
+        run: npm install --no-save --no-package-lock @playwright/test@1.66.1
+      - name: Install Chromium dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Run synthetic browser E2E (no customer writes)
+        run: npx playwright test
+        env:
+          CI: "true"
+      - name: Upload browser test report and failure evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage7-member-web-browser-smoke
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
