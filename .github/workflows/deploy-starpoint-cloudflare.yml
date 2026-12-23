@@ -1,0 +1,55 @@
+name: Deploy Starpoint main website to Cloudflare
+on:
+  push:
+    branches: [main]
+    paths:
+      - "public/**"
+      - "wrangler.jsonc"
+      - ".github/workflows/deploy-starpoint-cloudflare.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: starpoint-production-static-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy and verify main Member website
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check Cloudflare credentials without displaying secrets
+        id: credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Cloudflare deployment requires CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as GitHub Secrets."
+          fi
+      - name: Verify Member, Home Service and push integration before deploy
+        run: node scripts/check-member-parity.mjs
+      - name: Publish static assets to existing starpointgarage Worker
+        if: steps.credentials.outputs.configured == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy --config wrangler.jsonc
+      - name: Verify production Member assets after deploy
+        if: steps.credentials.outputs.configured == 'true'
+        run: node scripts/check-member-production.mjs
+      - name: Report missing deployment connection
+        if: steps.credentials.outputs.configured != 'true'
+        run: |
+          echo "::error::Cloudflare deployment was not performed because the repository has no usable deployment credentials. Connect the existing Cloudflare account in GitHub Secrets; do not paste tokens into chat."
+          exit 1
