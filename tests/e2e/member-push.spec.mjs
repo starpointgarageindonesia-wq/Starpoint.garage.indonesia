@@ -8,9 +8,11 @@ async function setup(page){
   let calls=[];
   await page.goto("/spg-member.webmanifest");
   await page.evaluate(()=>{
-    window.localStorage.setItem("spg_member_session",JSON.stringify({
-      access_token:"synthetic-test-token-only"
-    }));
+    const subject="11111111-1111-4111-8111-111111111111";
+    const middle=btoa(JSON.stringify({sub:subject,role:"authenticated"}))
+      .replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
+    const jwt="e30."+middle+".test-signature";
+    window.localStorage.setItem("spg_member_session",JSON.stringify({access_token:jwt}));
   });
   await page.setContent('<!doctype html><html><body>'+
     '<section id="mainScreen" class="screen main"><header class="topbar">Starpoint Garage Member</header></section>'+
@@ -79,4 +81,27 @@ test("Push activation is opt-in: no permission request until an actual click",as
   await expect(page.locator("#spgPushToggle")).toContainText("Aktifkan");
   expect(calls).toContain("unsubscribe");
   expect(await page.evaluate(()=>window.__spgPushTest.subscribed)).toBe(false);
+});
+
+test("Push binding is isolated: changing Member account unsubscribes previous user's device",async({page})=>{
+  const calls=await setup(page);
+  await page.locator("#spgPushToggle").click();
+  await expect(page.locator("#spgPushToggle")).toContainText("Nonaktifkan");
+  const original=await page.evaluate(()=>localStorage.getItem("spg_push_bound_account_member"));
+  expect(original).toBe("11111111-1111-4111-8111-111111111111");
+  await page.evaluate(()=>{
+    const subject="22222222-2222-4222-8222-222222222222";
+    const middle=btoa(JSON.stringify({sub:subject,role:"authenticated"}))
+      .replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");
+    const jwt="e30."+middle+".test-signature";
+    const key="spg_member_session";
+    const previous=localStorage.getItem(key);
+    const next=JSON.stringify({access_token:jwt});
+    localStorage.setItem(key,next);
+    window.dispatchEvent(new StorageEvent("storage",{key,oldValue:previous,newValue:next}));
+  });
+  await expect.poll(async()=>page.evaluate(()=>window.__spgPushTest.subscribed)).toBe(false);
+  await expect.poll(async()=>page.evaluate(()=>localStorage.getItem("spg_push_bound_account_member"))).toBeNull();
+  expect(calls).toContain("unsubscribe");
+  await expect(page.locator("#spgPushToggle")).toContainText("Aktifkan");
 });
