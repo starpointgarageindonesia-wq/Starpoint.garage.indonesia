@@ -1,0 +1,82 @@
+import {test,expect} from "@playwright/test";
+import {readFileSync} from "node:fs";
+import {resolve} from "node:path";
+const source=readFileSync(resolve("public/assets/spg-push-client-v3.js"),"utf8");
+const project="https://msvdxyicostwztisvbvl.supabase.co/functions/v1/spg-web-push/";
+
+async function setup(page){
+  let calls=[];
+  await page.goto("/spg-member.webmanifest");
+  await page.evaluate(()=>{
+    window.localStorage.setItem("spg_member_session",JSON.stringify({
+      access_token:"synthetic-test-token-only"
+    }));
+  });
+  await page.setContent('<!doctype html><html><body>'+
+    '<section id="mainScreen" class="screen main"><header class="topbar">Starpoint Garage Member</header></section>'+
+    '</body></html>',{waitUntil:"domcontentloaded"});
+  await page.evaluate(()=>{
+    window.__spgPushTest={permissionRequests:0,subscribed:false,testCalls:0};
+    class FakePushManager {}
+    window.PushManager=FakePushManager;
+    function FakeNotification(){}
+    FakeNotification.permission="default";
+    FakeNotification.requestPermission=()=>{
+      window.__spgPushTest.permissionRequests++;
+      FakeNotification.permission="granted";
+      return Promise.resolve("granted");
+    };
+    Object.defineProperty(window,"Notification",{value:FakeNotification,configurable:true});
+    const reg={pushManager:{
+      async getSubscription(){return window.__spgPushTest.subscribed?{
+        endpoint:"https://fcm.googleapis.com/fcm/send/synthetic",
+        async unsubscribe(){window.__spgPushTest.subscribed=false;return true;}
+      }:null;},
+      async subscribe(){
+        window.__spgPushTest.subscribed=true;
+        return {
+          endpoint:"https://fcm.googleapis.com/fcm/send/synthetic",
+          toJSON(){return {endpoint:this.endpoint,keys:{p256dh:"synthetic-p256dh",auth:"synthetic-auth"}};},
+          async unsubscribe(){window.__spgPushTest.subscribed=false;return true;}
+        };
+      }
+    }};
+    Object.defineProperty(navigator,"serviceWorker",{configurable:true,value:{
+      async getRegistration(){return window.__spgPushTest.subscribed?reg:null;},
+      async register(){return reg;}
+    }});
+    Object.defineProperty(window,"isSecureContext",{configurable:true,value:true});
+  });
+  await page.route(project+"**",async route=>{
+    const suffix=new URL(route.request().url()).pathname.split("/").at(-1);
+    calls.push(suffix);
+    let payload={ok:true};
+    if(suffix==="config")payload={vapidPublicKey:"B".repeat(86)+"A",enabled:true};
+    if(suffix==="test")payload={ok:true,queued:1};
+    return route.fulfill({status:200,
+      headers:{"Access-Control-Allow-Origin":"*"},
+      contentType:"application/json",body:JSON.stringify(payload)});
+  });
+  await page.addScriptTag({content:source});
+  await expect(page.locator("#spgPushToggle")).toBeVisible();
+  return calls;
+}
+
+test("Push activation is opt-in: no permission request until an actual click",async({page})=>{
+  const calls=await setup(page);
+  expect(await page.evaluate(()=>window.__spgPushTest.permissionRequests)).toBe(0);
+  expect(calls).not.toContain("subscribe");
+  await page.locator("#spgPushToggle").click();
+  await expect(page.locator("#spgPushToggle")).toContainText("Nonaktifkan");
+  expect(await page.evaluate(()=>window.__spgPushTest.permissionRequests)).toBe(1);
+  expect(calls).toContain("config");
+  expect(calls).toContain("subscribe");
+  await expect(page.locator("#spgPushTest")).toBeVisible();
+  await page.locator("#spgPushTest").click();
+  await expect(page.locator("#spgPushStatus")).toContainText("dijadwalkan");
+  expect(calls).toContain("test");
+  await page.locator("#spgPushToggle").click();
+  await expect(page.locator("#spgPushToggle")).toContainText("Aktifkan");
+  expect(calls).toContain("unsubscribe");
+  expect(await page.evaluate(()=>window.__spgPushTest.subscribed)).toBe(false);
+});
