@@ -40,6 +40,18 @@ for(const [role,branch] of roles){
       role+" Worker page missing shareloc enhancer");
     const helper=await readFile("public/assets/staff-home-service-links.js","utf8");
     assert.ok(rendered.includes(helper),role+" staff Worker inline helper differs from browser-tested source");
+    assert.ok(rendered.includes('data-spg-web-push="v1"') &&
+      rendered.includes('href="/spg-staff.webmanifest"'),role+" missing Web Push activation controls");
+    const sw=await worker.fetch(new Request(url+"/spg-push-sw.js"));
+    assert.equal(sw.status,200);
+    assert.ok((await sw.text()).includes('addEventListener("push"'),role+" push event listener missing");
+    const browser=await worker.fetch(new Request(url+"/spg-push-client.js"));
+    assert.equal(browser.status,200);
+    assert.ok((await browser.text()).includes("Notification.requestPermission()"),
+      role+" cannot request Web Push permission by user action");
+    const man=await worker.fetch(new Request(url+"/spg-staff.webmanifest"));
+    assert.equal(man.status,200);
+    assert.equal((await man.json()).display,"standalone");
     assert.ok((r.headers.get("cache-control")||"").includes("no-store"));
     assert.equal((await worker.fetch(new Request(url+"/",{method:"POST"}))).status,405);
     globalThis.fetch=async()=>new Response("Backend down",{status:503,headers:{"content-type":"text/plain"}});
@@ -97,6 +109,13 @@ for(const [role,base] of gateways){
       assert.ok(body.includes('data-spg-staff-shareloc="v1"'),
         role+" public Cloudflare Worker lacks the newly deployed Home Service linkifier");
       console.log("PASS:",role,"staff Sharelok helper is live on Cloudflare.");
+      assert.ok(body.includes('data-spg-web-push="v1"'),
+        role+" public Worker not updated with Web Push.");
+      const realSw=await remote(new URL("/spg-push-sw.js",base).toString());
+      assert.equal(realSw.status,200,role+" public push Service Worker is not deployed");
+      assert.ok((await realSw.text()).includes('addEventListener("push"'),
+        role+" public push Service Worker has no push listener");
+      console.log("PASS:",role,"real Web Push Service Worker and opt-in button deployed.");
     } else {
       console.warn("WARNING:",role,"public web gateway health has not confirmed the new deploy (status",result.status,").");
       deploymentFailures.push(role+": health mismatch");
