@@ -4,7 +4,7 @@ import {resolve} from "node:path";
 const source=readFileSync(resolve("public/assets/spg-push-client-v4.js"),"utf8");
 const project="https://msvdxyicostwztisvbvl.supabase.co/functions/v1/spg-web-push/";
 
-async function setup(page){
+async function setup(page,{installed=true,pushSupported=true}={}){
   let calls=[];
   await page.goto("/spg-member.webmanifest");
   await page.evaluate(()=>{
@@ -17,8 +17,12 @@ async function setup(page){
   await page.setContent('<!doctype html><html><body>'+
     '<section id="mainScreen" class="screen main"><header class="topbar">Starpoint Garage Member</header></section>'+
     '</body></html>',{waitUntil:"domcontentloaded"});
-  await page.evaluate(()=>{
+  await page.evaluate(({installed,pushSupported})=>{
     window.__spgPushTest={permissionRequests:0,subscribed:false,testCalls:0};
+    Object.defineProperty(window,"matchMedia",{configurable:true,value:function(query){
+      return {matches:installed && /(display-mode:\s*(standalone|fullscreen))/.test(query),
+        media:query,addEventListener(){},removeEventListener(){}};
+    }});
     class FakePushManager {}
     window.PushManager=FakePushManager;
     function FakeNotification(){}
@@ -47,8 +51,8 @@ async function setup(page){
       async getRegistration(){return window.__spgPushTest.subscribed?reg:null;},
       async register(){return reg;}
     }});
-    Object.defineProperty(window,"isSecureContext",{configurable:true,value:true});
-  });
+    Object.defineProperty(window,"isSecureContext",{configurable:true,value:pushSupported});
+  },{installed,pushSupported});
   await page.route(project+"**",async route=>{
     const suffix=new URL(route.request().url()).pathname.split("/").at(-1);
     calls.push(suffix);
@@ -60,7 +64,10 @@ async function setup(page){
       contentType:"application/json",body:JSON.stringify(payload)});
   });
   await page.addScriptTag({content:source});
-  await expect(page.locator("#spgPushToggle")).toBeVisible();
+  if(installed && pushSupported)
+    await expect(page.locator("#spgPushToggle")).toBeVisible();
+  else
+    await expect(page.locator("#spgPushControls")).toHaveCount(0);
   return calls;
 }
 
@@ -104,4 +111,24 @@ test("Push binding is isolated: changing Member account unsubscribes previous us
   await expect.poll(async()=>page.evaluate(()=>localStorage.getItem("spg_push_bound_account_member"))).toBeNull();
   expect(calls).toContain("unsubscribe");
   await expect(page.locator("#spgPushToggle")).toContainText("Aktifkan");
+});
+
+
+test("Ordinary iPad Chrome or Safari tab never shows notification banner",async({page})=>{
+  const calls=await setup(page,{installed:false,pushSupported:true});
+  await expect(page.locator("#spgPushControls")).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText("Notifikasi tidak tersedia");
+  await expect(page.locator("body")).not.toContainText("Gunakan browser yang mendukung Web Push");
+  await expect(page.locator("body")).not.toContainText("Tambah ke Layar Utama");
+  expect(await page.evaluate(()=>window.__spgPushTest.permissionRequests)).toBe(0);
+  expect(calls).not.toContain("config");
+  expect(calls).not.toContain("subscribe");
+});
+
+test("Installed Home Screen app without Push support does not show unsupported banner",async({page})=>{
+  const calls=await setup(page,{installed:true,pushSupported:false});
+  await expect(page.locator("#spgPushControls")).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText("Notifikasi tidak tersedia");
+  expect(await page.evaluate(()=>window.__spgPushTest.permissionRequests)).toBe(0);
+  expect(calls).not.toContain("subscribe");
 });
