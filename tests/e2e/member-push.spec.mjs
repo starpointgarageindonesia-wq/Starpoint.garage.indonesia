@@ -92,7 +92,7 @@ test("Push binding is isolated: changing Member account unsubscribes previous us
   await page.evaluate(()=>{
     const subject="22222222-2222-4222-8222-222222222222";
     const middle=btoa(JSON.stringify({sub:subject,role:"authenticated"}))
-      .replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");
+      .replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
     const jwt="e30."+middle+".test-signature";
     const key="spg_member_session";
     const previous=localStorage.getItem(key);
