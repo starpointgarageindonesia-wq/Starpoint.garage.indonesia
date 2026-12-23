@@ -1,14 +1,15 @@
 # Tahap 8 — Pemeriksaan Operasional Member, Owner, dan Teknisi
 
-**Tanggal:** 23 Desember 2026. **Platform:** seluruh akses menggunakan website, bukan APK. **Domain Member:** \`https://starpointgarage.com\` → tombol **Member**. **Owner:** \`https://owner.starpointgarage.com\`. Domain publik Teknisi wajib dikonfirmasi dari konfigurasi Cloudflare; kode Worker bernama \`teknisi\`.
+**Tanggal:** 23 Desember 2026. **Platform:** seluruh akses menggunakan website, bukan APK. **Domain Member:** \`https://starpointgarage.com\` → tombol **Member**. **Owner:** \`https://owner.starpointgarage.com\`. **Teknisi:** \`https://teknisi.starpointgarage.com\` (kedua domain pernah mengembalikan pemeriksaan \`/health\` terverifikasi melalui GitHub Actions).
 
 ## Ringkasan: apa yang sudah diuji
 
 - Pengujian Tahap 7: delapan simulasi Chromium HP/iPad lulus dengan booking, Home Service, voucher/point, status dan navigasi; data simulasi, bukan transaksi produksi.
 - Domain utama Member dan enam aset web berhasil dicocokkan dengan kode di GitHub.
 - Kode Worker Owner dan Teknisi telah diperbarui: \`/health\` memeriksa HTML Supabase, tidak lagi hanya menjawab \`ok:true\` tanpa mengecek backend.
+- Keduanya memiliki peningkatan DOM-only untuk catatan bertanda \`Sharelok: https://...\`, menghasilkan tautan aman \`Buka sharelok di Maps\`. Ini hanya terjadi bila **catatan booking telah ditampilkan oleh backend di halaman staf**; tidak dapat memperbaiki catatan yang tidak dikirim atau disembunyikan oleh RPC. Tes Chromium berbasis fixture lulus 12/12 (HP dan iPad).
 - Workflow \`.github/workflows/stage8-staff-ops.yml\` menguji perilaku Worker (upstream sehat, HTTP 503, MIME rusak, gangguan jaringan), sumber backend yang sama, serta membaca halaman login asli \`owner-app\` dan \`technician-app\` tanpa login/ubah data. Workflow memiliki jadwal tiap 6 jam; tetap periksa apakah GitHub Actions berjalan.
-- Perubahan branch bukan jaminan sudah terpasang di Cloudflare. Validasi status \`/health\` pada domain aktual diperlukan.
+- Perubahan branch bukan jaminan sudah terpasang di Cloudflare. Selain \`/health\`, pengujian Stage 8 juga mengecek apakah helper sharelok baru benar-benar terdapat pada HTML domain staf.
 
 ## Hambatan kritis
 
