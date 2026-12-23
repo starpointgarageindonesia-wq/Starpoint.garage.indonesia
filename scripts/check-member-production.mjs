@@ -18,17 +18,30 @@ async function fetchPublic(path) {
   const controller=new AbortController();
   const t=setTimeout(()=>controller.abort(),20000);
   try{
-    const r=await fetch(url,{
-      redirect:"manual",signal:controller.signal,
-      headers:{"User-Agent":agent,"Accept":"text/html, text/css, application/javascript, */*"}
-    });
-    assert.equal(r.status,200,"Public "+path+" must respond HTTP 200 (actual "+r.status+")");
-    const type=r.headers.get("content-type")||"";
-    assert.ok(!type.includes("application/json"),"Public "+path+" returned JSON");
-    const body=await r.text();
-    assert.ok(body.length>100,"Public "+path+" returned an empty response");
-    outputs.push({path,bytes:Buffer.byteLength(body),sha:sha(body)});
-    return {body,headers:r.headers,type};
+    let current=url;
+    for(let hop=0;hop<=3;hop++){
+      const r=await fetch(current,{
+        redirect:"manual",signal:controller.signal,
+        headers:{"User-Agent":agent,"Accept":"text/html, text/css, application/javascript, */*"}
+      });
+      if([301,302,303,307,308].includes(r.status)){
+        const location=r.headers.get("location");
+        assert.ok(location,"Public "+path+" redirects with no Location header");
+        const next=new URL(location,current);
+        console.log("Public redirect:",current.pathname,"HTTP",r.status,"to",next.pathname);
+        assert.equal(next.origin,base,"Public "+path+" redirects outside Starpoint's domain");
+        current=next;
+        continue;
+      }
+      assert.equal(r.status,200,"Public "+path+" must respond HTTP 200 (actual "+r.status+")");
+      const type=r.headers.get("content-type")||"";
+      assert.ok(!type.includes("application/json"),"Public "+path+" returned JSON");
+      const body=await r.text();
+      assert.ok(body.length>100,"Public "+path+" returned an empty response");
+      outputs.push({path,finalPath:current.pathname,bytes:Buffer.byteLength(body),sha:sha(body)});
+      return {body,headers:r.headers,type};
+    }
+    throw Error("Too many public redirects for "+path);
   }finally{clearTimeout(t);}
 }
 const main=(await fetchPublic("/")).body;
