@@ -42,7 +42,7 @@
   function path(){return "/spg-push-sw.js";}
   function status(t,warning){
     var n=document.getElementById("spgPushStatus");
-    if(n){n.textContent=t;n.style.color=warning?"#f8aab4":"#acaeb6";}
+    if(n){n.textContent=t;n.hidden=!t;n.style.color=warning?"#f8aab4":"#acaeb6";}
   }
   function shortError(e){
     var v=String(e?.message||e||"");
@@ -64,25 +64,26 @@
     if(!result.ok)throw Error("HTTP "+result.status);
     return result.json();
   }
-  function needsHomeScreen(){
-    var isAppleMobile=/iPhone|iPad|iPod/i.test(navigator.userAgent);
-    var standalone=window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches;
-    return isAppleMobile && !standalone && navigator.standalone!==true;
+  function isInstalledApp(){
+    // Home Screen PWAs run standalone, unlike an ordinary Safari/Chrome tab.
+    // An iOS Home Screen bookmark opened as a browser tab is not eligible.
+    try {
+      if(window.matchMedia && (
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: fullscreen)").matches
+      )) return true;
+    }catch(_){}
+    return navigator.standalone===true;
   }
+  function needsHomeScreen(){return !isInstalledApp();}
   function buttonText(enabled){return enabled?"Nonaktifkan notifikasi":"Aktifkan notifikasi";}
   async function syncState(){
     var btn=document.getElementById("spgPushToggle");
     if(!btn)return;
     var testButton=document.getElementById("spgPushTest");
-    if(!supported()){
-      btn.disabled=true;btn.textContent="Notifikasi tidak tersedia";
-      status("Gunakan browser yang mendukung Web Push melalui HTTPS.",true);
-      return;
-    }
-    if(needsHomeScreen()){
-      status("iPhone/iPad: buka dari Layar Utama setelah menekan Bagikan → Tambah ke Layar Utama.");
-      btn.disabled=true;
-      btn.textContent="Gunakan dari Layar Utama";
+    if(!isInstalledApp() || !supported()){
+      var controls=document.getElementById("spgPushControls");
+      if(controls)controls.remove();
       return;
     }
     try{
@@ -100,9 +101,10 @@
       }
       btn.textContent=buttonText(!!sub);
       if(testButton)testButton.hidden=!sub;
-      if(sub)status("Notifikasi web aktif di perangkat ini.");
-      else if(Notification.permission==="denied")status("Izin notifikasi diblokir. Ubah di pengaturan browser.",true);
-      else status("Terima booking dan pembaruan pekerjaan meskipun website ditutup.");
+      // No persistent info banner. Permission/result feedback appears only
+      // after the user interacts with the controls.
+      if(!sub && Notification.permission==="denied")
+        status("Izin notifikasi diblokir. Ubah di pengaturan perangkat.",true);
     }catch(_){status("Status notifikasi belum dapat diperiksa.",true);}
   }
   async function enable(permissionAttempt){
@@ -211,7 +213,10 @@
     var main=document.getElementById("mainScreen");
     var header=main&&main.querySelector("header.topbar");
     if(!main||!header)return;
-    if(!token()||main.classList.contains("hidden")){
+    if(!token()||main.classList.contains("hidden") ||
+       !isInstalledApp() || !supported()){
+      // In ordinary browser tabs there is no push bar or unsupported warning.
+      // The same authenticated site gets a button only in its installed PWA.
       var previous=document.getElementById("spgPushControls");
       if(previous)previous.remove();
       return;
@@ -223,10 +228,11 @@
     }
     var bar=document.createElement("div");
     bar.id="spgPushControls";
-    bar.style.cssText="display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px;padding:6px 12px;background:#171619;color:#bfc0c3;border-bottom:1px solid #343033;font:500 11px/1.35 system-ui,sans-serif;";
+    bar.style.cssText="display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px;padding:4px 12px;background:transparent;color:#bfc0c3;border:0;font:500 11px/1.35 system-ui,sans-serif;";
     var message=document.createElement("span");
     message.id="spgPushStatus";message.setAttribute("role","status");
     message.style.cssText="min-width:0;flex:1;font-size:11px;";
+    message.hidden=true;
     var btn=document.createElement("button");
     btn.type="button";btn.id="spgPushToggle";btn.textContent="Aktifkan notifikasi";
     btn.style.cssText="min-height:39px;padding:8px 11px;background:#342428;color:#f8e7c0;border:1px solid #b99052;border-radius:10px;font:700 12px system-ui,sans-serif;cursor:pointer;touch-action:manipulation;";
