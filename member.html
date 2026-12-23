@@ -86,7 +86,8 @@ a{color:#f6d27f}
       '<meta name="robots" content="noindex,nofollow">' +
       '<meta name="referrer" content="strict-origin-when-cross-origin">' +
       '<link rel="icon" type="image/svg+xml" href="/favicon.svg">');
-    page = page.replace(/<\/head>/i, websiteFixes + '</head>');
+    var uxStyles = '<link rel="stylesheet" href="/assets/member-ux.css" data-spg-ux="v1">';
+    page = page.replace(/<\/head>/i, websiteFixes + uxStyles + '</head>');
     var routing = '<scr' + 'ipt id="spg-website-member-deeplink">' +
       '(function(){try{var p=new URLSearchParams(location.search);' +
       'if(p.get("mode")==="daftar"){var a=document.getElementById("authScreen");' +
@@ -97,7 +98,8 @@ a{color:#f6d27f}
     var benefits = '<scr' + 'ipt src="/assets/member-benefits.js" data-spg-benefits="v1"></scr' + 'ipt>';
     var workSync = '<scr' + 'ipt src="/assets/member-work-sync.js" data-spg-work-sync="v1"></scr' + 'ipt>';
     var security = '<scr' + 'ipt src="/assets/member-security.js" data-spg-security="v1"></scr' + 'ipt>';
-    page = page.replace(/<\/body>/i, benefits + homeService + workSync + security + routing + '</body>');
+    var ux = '<scr' + 'ipt src="/assets/member-ux.js" data-spg-ux="v1"></scr' + 'ipt>';
+    page = page.replace(/<\/body>/i, benefits + homeService + workSync + security + ux + routing + '</body>');
     return page;
   }
   // Cireng Indi-inspired recovery: cache ONLY verified live UI (no account/session data).
@@ -155,6 +157,12 @@ a{color:#f6d27f}
       cached = cached.replace(/<\/body>/i,
         '<scr' + 'ipt src="/assets/member-security.js" data-spg-security="v1"></scr' + 'ipt></body>');
     }
+    if(cached.indexOf('href="/assets/member-ux.css"')===-1)
+      cached=cached.replace(/<\/head>/i,
+        '<link rel="stylesheet" href="/assets/member-ux.css" data-spg-ux="v1"></head>');
+    if(cached.indexOf('src="/assets/member-ux.js"')===-1)
+      cached=cached.replace(/<\/body>/i,
+        '<scr' + 'ipt src="/assets/member-ux.js" data-spg-ux="v1"></scr' + 'ipt></body>');
     document.open();
     document.write(cached);
     document.close();

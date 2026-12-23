@@ -15,12 +15,15 @@ on:
       - scripts/check-member-benefits.mjs
       - scripts/check-member-work-sync.mjs
       - scripts/check-member-security.mjs
+      - scripts/check-member-ux.mjs
       - public/_headers
       - scripts/check-role-backend-contract.mjs
       - public/assets/member-home-service.js
       - public/assets/member-benefits.js
       - public/assets/member-work-sync.js
       - public/assets/member-security.js
+      - public/assets/member-ux.js
+      - public/assets/member-ux.css
       - .github/workflows/member-parity.yml
   schedule:
     - cron: '0 */6 * * *'
@@ -45,4 +48,5 @@ jobs:
           node scripts/check-member-benefits.mjs
           node scripts/check-member-work-sync.mjs
           node scripts/check-member-security.mjs
+          node scripts/check-member-ux.mjs
           node scripts/check-role-backend-contract.mjs

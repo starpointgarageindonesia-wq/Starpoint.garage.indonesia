@@ -58,6 +58,14 @@ async function run() {
     'Member work status refresh must be loaded in live and fallback.');
   ensure(portal.includes('member-security.js') && backup.includes('member-security.js'),
     'Payment and session security module must be loaded in both Member versions.');
+  ensure(portal.includes('member-ux.js') && backup.includes('member-ux.js') &&
+         portal.includes('member-ux.css') && backup.includes('member-ux.css'),
+    'Member accessibility and responsive design must be loaded in live and backup.');
+  const uxScript=await read('public/assets/member-ux.js');
+  const uxStyle=await read('public/assets/member-ux.css');
+  ensure(uxScript.includes('enhanceModal') && uxScript.includes('enhancePromo') &&
+         uxScript.includes('goTo(page)') && uxStyle.includes('prefers-reduced-motion'),
+    'Member must support accessible dialogs, quick booking and reduced-motion browsing.');
   const security=await read('public/assets/member-security.js');
   ensure(security.includes('secureProof') && security.includes('validatePayment') &&
          security.includes('member_submit_booking_payment') &&
@@ -173,6 +181,9 @@ async function run() {
     'Live Member did not load status synchronization.');
   ensure(rendered.includes('src="/assets/member-security.js"'),
     'Live Member did not load payment protection.');
+  ensure(rendered.includes('src="/assets/member-ux.js"') &&
+         rendered.includes('href="/assets/member-ux.css"'),
+    'Live Member did not load responsive UX and accessibility improvements.');
   ensure(rendered.includes('id="authScreen"') && rendered.includes('id="mainScreen"'),
     'Live Member login or dashboard missing.');
   ensure(rendered.includes('/rest/v1/rpc/'), 'Member Supabase RPC requests not found.');
