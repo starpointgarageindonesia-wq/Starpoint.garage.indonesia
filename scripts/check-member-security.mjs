@@ -49,7 +49,7 @@ await assert.rejects(context.window.rpc("member_submit_job_payment",job),/sedang
 release();
 await first;
 assert.equal(calls,1,"Duplicate payment RPC was invoked");
-const ordinary=await context.window.rpc("member_home",{});
+const ordinary=context.window.rpc("member_home",{});
 release();await ordinary;
 assert.equal(calls,2);
 const head=await readFile(resolve("public/_headers"),"utf8");
