@@ -65,6 +65,7 @@ function inlineCashier(html){
   html=html.replace("function closeSheet(){stopScanner();$('#sheetRoot').innerHTML='';}","function closeSheet(){stopScanner();$('#sheetRoot').innerHTML='';if(state.page==='cashier'&&$('#page').querySelector('#txForm'))$('#page').innerHTML='';}");
   return html;
 }
+const CASHIER_SCAN_FALLBACK = "(function(){function add(){var form=document.querySelector('#txForm');if(!form)return;var head=form.previousElementSibling;if(!head||!head.classList.contains('sheet-head')||head.querySelector('.spg-cashier-scan'))return;var b=document.createElement('button');b.type='button';b.className='btn btn-dark spg-cashier-scan';b.textContent='Scan Member';b.onclick=function(){var n=document.querySelector('.nav [data-page=\"scan\"]');if(n){var close=head.querySelector('[data-close]');if(close)close.click();n.click();}};head.appendChild(b);}function start(){add();new MutationObserver(add).observe(document.body,{childList:true,subtree:true});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();})();";
 const pageHeaders = {
   "Content-Type": "text/html; charset=utf-8",
   "Cache-Control": "no-store, no-cache, must-revalidate",
@@ -117,7 +118,7 @@ export default {
         });
       let result = inlineCashier(separateTechnicianPages(simplifyTechnicianHtml(html))).replace('<base href="' + APP_BASE + '">', '<base href="/">');
       // Only linkify displayed Sharelok notes in the staff browser; no data leaves this portal.
-      const injection = '<style data-spg-technician-pos="v10">' + TECHNICIAN_POS_CSS + '</style>' + '<script data-spg-staff-shareloc="v1">' + STAFF_LINKIFIER + '</script>' + '<script data-spg-dashboard-fix="v8">' + DASHBOARD_LABEL_FIX + '</script>';
+      const injection = '<style data-spg-technician-pos="v11">' + TECHNICIAN_POS_CSS + '</style>' + '<script data-spg-staff-shareloc="v1">' + STAFF_LINKIFIER + '</script>' + '<script data-spg-dashboard-fix="v8">' + DASHBOARD_LABEL_FIX + '</script>' + '<script data-spg-cashier-scan="v11">' + CASHIER_SCAN_FALLBACK + '</script>';
       if (/<\/body>/i.test(result)) result = result.replace(/<\/body>/i, injection + '</body>');
       else if (/<\/html>/i.test(result)) result = result.replace(/<\/html>/i, injection + '</html>');
       else result += injection;
