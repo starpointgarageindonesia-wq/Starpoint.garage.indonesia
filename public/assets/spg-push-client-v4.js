@@ -200,6 +200,7 @@
   function mount(){
     logoutHook();
     var current=token();
+    var sessionChanged=lastToken!==current;
     var before=accountFromToken(lastToken);
     var after=accountFromToken(current);
     if(before && before!==after){
@@ -215,7 +216,11 @@
       if(previous)previous.remove();
       return;
     }
-    if(document.getElementById("spgPushControls"))return;
+    if(document.getElementById("spgPushControls")){
+      // Only refresh when the account/session changes; avoids mutation-observer loops.
+      if(sessionChanged)syncState();
+      return;
+    }
     var bar=document.createElement("div");
     bar.id="spgPushControls";
     bar.style.cssText="display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px;padding:6px 12px;background:#171619;color:#bfc0c3;border-bottom:1px solid #343033;font:500 11px/1.35 system-ui,sans-serif;";
