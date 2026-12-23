@@ -53,12 +53,13 @@ for(const [role,branch] of roles){
 // A DNS/WAF denial is a DEPLOYMENT WARNING, not evidence that the Supabase app failed.
 const gateways=[
   ["owner-app","https://owner.starpointgarage.com"],
-  ...(process.env.SPG_TECHNICIAN_ORIGIN
-    ? [["technician-app",process.env.SPG_TECHNICIAN_ORIGIN]] : [])
+  ["technician-app",process.env.SPG_TECHNICIAN_ORIGIN || "https://teknisi.starpointgarage.com"]
 ];
 for(const [role,base] of gateways){
   try {
     const target=new URL("/health",base);
+    if(role==="technician-app"&&!process.env.SPG_TECHNICIAN_ORIGIN)
+      console.log("INFO: checking candidate technician.starpointgarage.com domain; confirm Cloudflare binding before treating as official.");
     if(target.protocol!=="https:")throw Error("HTTPS is required");
     const result=await remote(target.toString());
     const data=await result.json();
