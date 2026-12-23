@@ -40,3 +40,11 @@
 /assets/spg-push-client-v5.js
   Cache-Control: no-store, max-age=0, must-revalidate
   X-Content-Type-Options: nosniff
+
+/assets/member-simple-v1.css
+  Cache-Control: no-store, max-age=0, must-revalidate
+  X-Content-Type-Options: nosniff
+
+/assets/member-simple-v1.js
+  Cache-Control: no-store, max-age=0, must-revalidate
+  X-Content-Type-Options: nosniff

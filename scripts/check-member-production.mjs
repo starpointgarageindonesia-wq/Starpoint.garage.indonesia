@@ -59,13 +59,16 @@ console.log("DEPLOYED MEMBER LOADER",{
 });
 assert.ok(portal.body.includes("spg-push-client-v5.js"),
   "Live Member loader still references the old Web Push script; Cloudflare main deploy is stale.");
+assert.ok(portal.body.includes("member-simple-v1.css") && portal.body.includes("member-simple-v1.js"),
+  "Public Member is missing the simplified UI layer.");
 assert.ok(portal.body.includes("member-ux.js") && portal.body.includes("member-security.js"),
   "Public Member is still using an outdated loader: Stage 5/6 scripts are missing.");
 assert.ok(portal.body.includes("member-home-service.js") && portal.body.includes("member-work-sync.js"),
   "Public Member is missing Home Service or work-status sync.");
 const assets=[
  "member-ux.js","member-ux.css","member-security.js","member-home-service.js",
- "member-work-sync.js","member-benefits.js","spg-push-client-v5.js"
+ "member-work-sync.js","member-benefits.js","spg-push-client-v5.js",
+ "member-simple-v1.css","member-simple-v1.js"
 ];
 for(const asset of assets){
   const path="/assets/"+asset;
@@ -89,7 +92,7 @@ assert.ok(backup.includes('spg-ui-source" content="fallback-snapshot"') &&
           backup.includes("member-ux.js"),
   "Fallback page is missing version labeling or the Stage 6 improvements.");
 console.log("PASS: Starpoint public site routes Member to the correct web portal.");
-console.log("PASS: Seven protected Member assets match GitHub main by SHA-256.");
+console.log("PASS: Nine protected Member assets match GitHub main by SHA-256.");
 console.log("PASS: Member fallback is labeled and linked to the current web extensions.");
 console.log("Public deployment summary (no user data):");
 console.log(JSON.stringify(outputs,null,2));

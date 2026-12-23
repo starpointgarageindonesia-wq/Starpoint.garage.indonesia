@@ -88,9 +88,11 @@ a{color:#f6d27f}
       '<link rel="icon" type="image/svg+xml" href="/favicon.svg">');
     var uxStyles = page.includes('href="/assets/member-ux.css"') ? '' :
       '<link rel="stylesheet" href="/assets/member-ux.css" data-spg-ux="v1">';
+    var simpleStyles = page.includes('href="/assets/member-simple-v1.css"') ? '' :
+      '<link rel="stylesheet" href="/assets/member-simple-v1.css" data-spg-simple-ui="v1">';
     var pushManifest = page.includes('href="/spg-member.webmanifest"') ? '' :
       '<link rel="manifest" href="/spg-member.webmanifest">';
-    page = page.replace(/<\/head>/i, websiteFixes + uxStyles + pushManifest + '</head>');
+    page = page.replace(/<\/head>/i, websiteFixes + uxStyles + simpleStyles + pushManifest + '</head>');
     var routing = '<scr' + 'ipt id="spg-website-member-deeplink">' +
       '(function(){try{var p=new URLSearchParams(location.search);' +
       'if(p.get("mode")==="daftar"){var a=document.getElementById("authScreen");' +
@@ -102,6 +104,7 @@ a{color:#f6d27f}
     var workSync = '<scr' + 'ipt src="/assets/member-work-sync.js" data-spg-work-sync="v1"></scr' + 'ipt>';
     var security = '<scr' + 'ipt src="/assets/member-security.js" data-spg-security="v1"></scr' + 'ipt>';
     var ux = '<scr' + 'ipt src="/assets/member-ux.js" data-spg-ux="v1"></scr' + 'ipt>';
+    var simple = '<scr' + 'ipt src="/assets/member-simple-v1.js" data-spg-simple-ui="v1"></scr' + 'ipt>';
     var push = '<scr' + 'ipt src="/assets/spg-push-client-v5.js" data-spg-web-push="v1"></scr' + 'ipt>';
     // Avoid double execution when upstream HTML already includes extensions.
     var additions = [
@@ -110,6 +113,7 @@ a{color:#f6d27f}
       ['member-work-sync.js', workSync],
       ['member-security.js', security],
       ['member-ux.js', ux],
+      ['member-simple-v1.js', simple],
       ['spg-push-client-v5.js', push]
     ].map(function(entry){
       return page.includes('src="/assets/' + entry[0] + '"') ? '' : entry[1];
@@ -178,6 +182,12 @@ a{color:#f6d27f}
     if(cached.indexOf('src="/assets/member-ux.js"')===-1)
       cached=cached.replace(/<\/body>/i,
         '<scr' + 'ipt src="/assets/member-ux.js" data-spg-ux="v1"></scr' + 'ipt></body>');
+    if(cached.indexOf('href="/assets/member-simple-v1.css"')===-1)
+      cached=cached.replace(/<\/head>/i,
+        '<link rel="stylesheet" href="/assets/member-simple-v1.css" data-spg-simple-ui="v1"></head>');
+    if(cached.indexOf('src="/assets/member-simple-v1.js"')===-1)
+      cached=cached.replace(/<\/body>/i,
+        '<scr' + 'ipt src="/assets/member-simple-v1.js" data-spg-simple-ui="v1"></scr' + 'ipt></body>');
     if(cached.indexOf('href="/spg-member.webmanifest"')===-1)
       cached=cached.replace(/<\/head>/i, '<link rel="manifest" href="/spg-member.webmanifest"></head>');
     if(cached.indexOf('src="/assets/spg-push-client-v5.js"')===-1)

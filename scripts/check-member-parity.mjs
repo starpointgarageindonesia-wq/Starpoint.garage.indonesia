@@ -64,6 +64,13 @@ async function run() {
   ensure(portal.includes('spg-push-client-v5.js') && backup.includes('spg-push-client-v5.js') &&
          portal.includes('spg-member.webmanifest') && backup.includes('spg-member.webmanifest'),
     'Member web push integration must appear in both live and fallback UI.');
+  const simpleCss=await read('public/assets/member-simple-v1.css');
+  const simpleJs=await read('public/assets/member-simple-v1.js');
+  ensure(simpleCss.includes('--spg-simple-red:#f23541') &&
+         simpleCss.includes('#mainScreen>.nav button.qr-main') &&
+         simpleCss.includes('transform:none!important') &&
+         simpleJs.includes('"Aktivitas"') && simpleJs.includes('"Layanan Populer"'),
+    'Simplified Member UI contract is incomplete.');
   const pushClient=await read('public/assets/spg-push-client-v5.js');
   const pushSw=await read('public/spg-push-sw.js');
   ensure(pushClient.includes('Notification.requestPermission()') &&
@@ -194,6 +201,9 @@ async function run() {
   ensure(rendered.includes('src="/assets/member-ux.js"') &&
          rendered.includes('href="/assets/member-ux.css"'),
     'Live Member did not load responsive UX and accessibility improvements.');
+  ensure(rendered.includes('src="/assets/member-simple-v1.js"') &&
+         rendered.includes('href="/assets/member-simple-v1.css"'),
+    'Live Member did not load the simplified visual layer.');
   ensure(rendered.includes('src="/assets/spg-push-client-v5.js"') &&
          rendered.includes('href="/spg-member.webmanifest"'),
     'Live Member did not load opt-in browser push notification controls.');
