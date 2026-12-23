@@ -1,0 +1,18 @@
+{
+  "id": "/member",
+  "name": "Starpoint Garage Member",
+  "short_name": "Starpoint Member",
+  "start_url": "/member",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101013",
+  "theme_color": "#191518",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
