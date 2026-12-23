@@ -11,7 +11,12 @@ async function remote(url){
   finally{clearTimeout(clock);}
 }
 for(const [role,branch] of roles){
-  const fetched=await remote(github+branch+"/src/index.js");
+  // Resolve the immutable branch commit first; raw branch-name URLs can be cached.
+  const ref=await remote("https://api.github.com/repos/starpointgarageindonesia-wq/Starpoint.garage.indonesia/branches/"+branch);
+  assert.equal(ref.status,200,role+" GitHub branch unavailable");
+  const sha=(await ref.json()).commit?.sha;
+  assert.match(String(sha),/^[0-9a-f]{40}$/,role+" branch head missing");
+  const fetched=await remote(github+sha+"/src/index.js");
   assert.equal(fetched.status,200,role+" source is missing");
   const source=await fetched.text();
   assert.ok(source.includes('const APP_URL = "'+origin+role+'/";'),role+" targets wrong backend");
