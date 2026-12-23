@@ -56,7 +56,9 @@ export default {
       let result = html.replace('<base href="' + APP_BASE + '">', '<base href="/">');
       // Only linkify displayed Sharelok notes in the staff browser; no data leaves this portal.
       const injection = '<script data-spg-staff-shareloc="v1">' + STAFF_LINKIFIER + '</script>';
-      result = result.replace(/<\/body>/i, injection + '</body>');
+      if (/<\/body>/i.test(result)) result = result.replace(/<\/body>/i, injection + '</body>');
+      else if (/<\/html>/i.test(result)) result = result.replace(/<\/html>/i, injection + '</html>');
+      else result += injection;
       return new Response(request.method === "HEAD" ? null : result, {
         status: 200, headers: pageHeaders
       });
