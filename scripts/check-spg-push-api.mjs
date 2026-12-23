@@ -20,6 +20,13 @@ const unauth=await check("/subscribe",{
 });
 assert.equal(unauth.status,401,"Anonymous clients must not subscribe as staff or Member");
 console.log("PASS: Anonymous Web Push subscription rejected.");
+const unauthorizedTest=await check("/test",{
+  method:"POST",headers:{"Content-Type":"application/json",Origin:"https://teknisi.starpointgarage.com"},
+  body:JSON.stringify({role:"technician"})
+});
+assert.equal(unauthorizedTest.status,401,
+  "Anonymous users must not enqueue browser test notifications for technicians");
+console.log("PASS: Anonymous Web Push test notification rejected; only logged-in users may test.");
 const dispatch=await check("/deliver",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
 assert.equal(dispatch.status,403,"Unauthenticated cron dispatch must not be allowed");
 console.log("PASS: Web Push queue dispatch rejects calls without internal token.");
