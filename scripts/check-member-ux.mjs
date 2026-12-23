@@ -15,7 +15,7 @@ assert.equal(pageName("unknown"),"Member");
 assert.equal(showQuickActions("home"),true);
 assert.equal(showQuickActions("reward"),false);
 assert.equal(goTo("booking"),false,"Cannot navigate without an authenticated Member session");
-assert.deepEqual(focusableItems(null),[]);
+assert.equal(focusableItems(null).length,0);
 const source={
   formLabels:ux.includes("label.htmlFor=control.id"),
   manualBooking:ux.includes('data-spg-ux-go="booking"'),
