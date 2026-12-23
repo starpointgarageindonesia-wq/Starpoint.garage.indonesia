@@ -77,13 +77,13 @@
       else status("Terima booking dan pembaruan pekerjaan meskipun website ditutup.");
     }catch(_){status("Status notifikasi belum dapat diperiksa.",true);}
   }
-  async function enable(){
+  async function enable(permissionAttempt){
     var t=token();
     if(!t)throw Error("AUTH_REQUIRED");
     if(!supported())throw Error("NOT_SUPPORTED");
     if(needsHomeScreen())throw Error("Home Screen required");
     // Must occur directly after the user's click to preserve the browser gesture.
-    var permission=await Notification.requestPermission();
+    var permission=await (permissionAttempt||Notification.requestPermission());
     if(permission!=="granted")throw Error("Permission denied");
     status("Mendaftarkan notifikasi untuk akun ini...");
     var response=await fetch(API+"/config",{method:"GET",cache:"no-store"});
@@ -123,13 +123,17 @@
     if(!btn||BUSY)return;
     BUSY=true;btn.disabled=true;
     var t=token();
+    // Ask permission synchronously from the click gesture BEFORE the first await.
+    // Safari Home Screen and Chrome may discard user activation across awaits.
+    var permissionAttempt=supported()&&!needsHomeScreen()&&Notification.permission==="default"
+      ? Notification.requestPermission():null;
     try{
       var reg=supported()&&await navigator.serviceWorker.getRegistration(path());
       var sub=reg&&await reg.pushManager.getSubscription();
       if(sub){
         await disable(t);
         status("Notifikasi dinonaktifkan di perangkat ini.");
-      }else await enable();
+      }else await enable(permissionAttempt);
     }catch(e){status(shortError(e),true);}
     finally{BUSY=false;btn.disabled=false;await syncState();}
   }
