@@ -102,7 +102,8 @@ const gateways=[
 ];
 const deploymentFailures=[];
 for(const [role,base] of gateways){
-  try {
+  for(let attempt=1;attempt<=9;attempt++){
+    try {
     const target=new URL("/health",base);
     if(role==="technician-app"&&!process.env.SPG_TECHNICIAN_ORIGIN)
       console.log("INFO: verifying teknisi.starpointgarage.com Cloudflare domain.");
@@ -134,12 +135,18 @@ for(const [role,base] of gateways){
       console.log("PASS:",role,"public opt-in client matches current tested Web Push version.");
       console.log("PASS:",role,"real Web Push Service Worker and opt-in button deployed.");
     } else {
-      console.warn("WARNING:",role,"public web gateway health has not confirmed the new deploy (status",result.status,").");
-      deploymentFailures.push(role+": health mismatch");
+      throw Error(role+": live upstream health mismatch HTTP "+result.status);
     }
-  }catch(error){
-    console.warn("WARNING:",role,"custom-domain health or Sharelok deployment not verified:",String(error.message).slice(0,150));
-    deploymentFailures.push(role+": public deployment incomplete");
+    break; // Both live HTML and Worker assets match; deployment is verified.
+    }catch(error){
+      if(attempt<9){
+        console.warn("WAIT:",role,"Cloudflare rollout or rate limit",attempt+"/9",String(error.message).slice(0,140));
+        await new Promise(resolve=>setTimeout(resolve,9000));
+      }else{
+        console.warn("WARNING:",role,"custom-domain health or Web Push deployment not verified:",String(error.message).slice(0,190));
+        deploymentFailures.push(role+": public deployment incomplete");
+      }
+    }
   }
 }
 assert.equal(deploymentFailures.length,0,

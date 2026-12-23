@@ -22,7 +22,7 @@ async function fetchPublic(path) {
     for(let hop=0;hop<=3;hop++){
       const r=await fetch(current,{
         redirect:"manual",signal:controller.signal,
-        headers:{"User-Agent":agent,"Accept":"text/html, text/css, application/javascript, */*"}
+        headers:{"User-Agent":agent,"Accept":"text/html, text/css, application/javascript, */*","Cache-Control":"no-cache"}
       });
       if([301,302,303,307,308].includes(r.status)){
         const location=r.headers.get("location");
@@ -44,6 +44,8 @@ async function fetchPublic(path) {
     throw Error("Too many public redirects for "+path);
   }finally{clearTimeout(t);}
 }
+async function verifyOneDeployment(){
+  outputs.length=0;
 const main=(await fetchPublic("/")).body;
 assert.ok(/href=["']\/member\.html["']/.test(main),
   "The main Starpoint website must link to Member.");
@@ -91,3 +93,18 @@ console.log("PASS: Seven protected Member assets match GitHub main by SHA-256.")
 console.log("PASS: Member fallback is labeled and linked to the current web extensions.");
 console.log("Public deployment summary (no user data):");
 console.log(JSON.stringify(outputs,null,2));
+}
+let lastError;
+for(let attempt=1;attempt<=10;attempt++){
+  try{
+    await verifyOneDeployment();
+    lastError=null;
+    break;
+  }catch(err){
+    lastError=err;
+    if(attempt===10)break;
+    console.warn("WAIT for Cloudflare website propagation",attempt+"/10",String(err.message).slice(0,180));
+    await new Promise(resolve=>setTimeout(resolve,9000));
+  }
+}
+if(lastError)throw lastError;
