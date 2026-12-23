@@ -86,7 +86,8 @@ a{color:#f6d27f}
       '<meta name="robots" content="noindex,nofollow">' +
       '<meta name="referrer" content="strict-origin-when-cross-origin">' +
       '<link rel="icon" type="image/svg+xml" href="/favicon.svg">');
-    var uxStyles = '<link rel="stylesheet" href="/assets/member-ux.css" data-spg-ux="v1">';
+    var uxStyles = page.includes('href="/assets/member-ux.css"') ? '' :
+      '<link rel="stylesheet" href="/assets/member-ux.css" data-spg-ux="v1">';
     page = page.replace(/<\/head>/i, websiteFixes + uxStyles + '</head>');
     var routing = '<scr' + 'ipt id="spg-website-member-deeplink">' +
       '(function(){try{var p=new URLSearchParams(location.search);' +
@@ -99,7 +100,17 @@ a{color:#f6d27f}
     var workSync = '<scr' + 'ipt src="/assets/member-work-sync.js" data-spg-work-sync="v1"></scr' + 'ipt>';
     var security = '<scr' + 'ipt src="/assets/member-security.js" data-spg-security="v1"></scr' + 'ipt>';
     var ux = '<scr' + 'ipt src="/assets/member-ux.js" data-spg-ux="v1"></scr' + 'ipt>';
-    page = page.replace(/<\/body>/i, benefits + homeService + workSync + security + ux + routing + '</body>');
+    // Avoid double execution when upstream HTML already includes extensions.
+    var additions = [
+      ['member-benefits.js', benefits],
+      ['member-home-service.js', homeService],
+      ['member-work-sync.js', workSync],
+      ['member-security.js', security],
+      ['member-ux.js', ux]
+    ].map(function(entry){
+      return page.includes('src="/assets/' + entry[0] + '"') ? '' : entry[1];
+    }).join('');
+    page = page.replace(/<\/body>/i, additions + routing + '</body>');
     return page;
   }
   // Cireng Indi-inspired recovery: cache ONLY verified live UI (no account/session data).
