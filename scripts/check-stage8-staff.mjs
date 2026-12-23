@@ -48,6 +48,17 @@ for(const [role,branch] of roles){
   assert.ok(html.length>1500&&html.length<2000000&&/<html[\s>]/i.test(html)&&/<\/html>/i.test(html)&&/starpoint|star\s*point/i.test(html),role+" login UI invalid");
   assert.ok(/masuk|login|password/i.test(html),role+" login form marker absent");
   console.log("PASS:",role,"live staff login HTML reachable read-only.");
+  // Static HTML capability hints only — never inspect or log customer records.
+  const hints={
+    bookingNotes:/booking\.notes|booking\.customer_notes|notes|catatan/i.test(html),
+    homeService:/home[ -]?service/i.test(html),
+    mapsLink:/sharelok|google\.com\/maps|maps\.app\.goo\.gl/i.test(html),
+    workStatus:/work_status|in_progress|selesai/i.test(html)
+  };
+  console.log("INFO:",role,"static UI markers",JSON.stringify(hints));
+  if(!hints.bookingNotes || !hints.mapsLink)
+    console.warn("WARNING:",role,
+      "Home Service address/share-location display is NOT demonstrated by public UI code; manual authenticated test remains mandatory.");
 }
 // Probe only documented or explicitly configured staff domains.
 // A DNS/WAF denial is a DEPLOYMENT WARNING, not evidence that the Supabase app failed.
