@@ -11,6 +11,16 @@
 - Workflow \`.github/workflows/stage8-staff-ops.yml\` menguji perilaku Worker (upstream sehat, HTTP 503, MIME rusak, gangguan jaringan), sumber backend yang sama, serta membaca halaman login asli \`owner-app\` dan \`technician-app\` tanpa login/ubah data. Workflow memiliki jadwal tiap 6 jam; tetap periksa apakah GitHub Actions berjalan.
 - Perubahan branch bukan jaminan sudah terpasang di Cloudflare. Selain \`/health\`, pengujian Stage 8 juga mengecek apakah helper sharelok baru benar-benar terdapat pada HTML domain staf.
 
+## Status deployment aktual (23 Desember 2026)
+
+- **Member:** 12/12 pengujian Chromium sintetis pada HP/iPad lulus; file website utama terverifikasi.
+- **Owner:** `https://owner.starpointgarage.com/health` menghasilkan status backend terverifikasi; HTML publik Owner sudah menyertakan helper `data-spg-staff-shareloc="v1"`.
+- **Teknisi:** `https://teknisi.starpointgarage.com/health` menghasilkan status backend terverifikasi, **tetapi HTML publik belum memuat helper sharelok terbaru** walaupun branch `deploy-teknisi-spg-2026` sudah diperbarui (commit `b527a682211034f836b2239ff74825b5c245b789`).
+- **Go/No-Go:** NO-GO untuk finalisasi Home Service lintas tiga portal hingga deployment Teknisi telah diperbarui dan transaksi percobaan membuktikan alamat/sharelok dibaca staf.
+- **Bukti:** GitHub Actions `https://github.com/starpointgarageindonesia-wq/Starpoint.garage.indonesia/actions/runs/51217634814` menandai perbedaan deployment sebagai kegagalan rilis, bukan menyembunyikannya.
+
+**Tindakan pada Cloudflare:** cari Worker `teknisi`, periksa konfigurasi Git source/branch `deploy-teknisi-spg-2026`, lalu pastikan deployment terbaru memuat perubahan `src/index.js` pada commit tersebut atau versi sesudahnya. Verifikasi halaman web tanpa login berisi marker `data-spg-staff-shareloc="v1"` dan `/health` menampilkan `"upstream":"verified"`. Jika Worker tidak terhubung otomatis ke GitHub, lakukan deploy melalui workflow Cloudflare yang telah diotorisasi pemilik. Jangan menempelkan token Cloudflare ke chat atau repository.
+
 ## Hambatan kritis
 
 Akses Supabase yang terhubung ke chat ini **tidak berwenang** mengelola project operasi yang dituju ketiga web portal, \`msvdxyicostwztisvbvl\`. Project berbeda bernama \`starpoint-garage-production\` dengan ID \`lscwmlxsvmakhnzknvrr\` **bukan** bukti atau pengganti project tersebut. Tidak ada query perubahan ataupun migrasi yang dilakukan.
