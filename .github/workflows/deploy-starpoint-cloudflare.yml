@@ -1,11 +1,5 @@
-name: Deploy Starpoint main website to Cloudflare
+name: Manual emergency deploy Starpoint main website to Cloudflare
 on:
-  push:
-    branches: [main]
-    paths:
-      - "public/**"
-      - "wrangler.jsonc"
-      - ".github/workflows/deploy-starpoint-cloudflare.yml"
   workflow_dispatch:
 
 permissions:
@@ -48,7 +42,7 @@ jobs:
       - name: Verify production Member assets after deploy
         if: steps.credentials.outputs.configured == 'true'
         run: node scripts/check-member-production.mjs
-      - name: Report missing deployment connection
+      - name: Report missing manual deployment credentials
         if: steps.credentials.outputs.configured != 'true'
         run: |
           echo "::error::Cloudflare deployment was not performed because the repository has no usable deployment credentials. Connect the existing Cloudflare account in GitHub Secrets; do not paste tokens into chat."
