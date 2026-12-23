@@ -61,6 +61,16 @@ async function run() {
   ensure(portal.includes('member-ux.js') && backup.includes('member-ux.js') &&
          portal.includes('member-ux.css') && backup.includes('member-ux.css'),
     'Member accessibility and responsive design must be loaded in live and backup.');
+  ensure(portal.includes('spg-push-client.js') && backup.includes('spg-push-client.js') &&
+         portal.includes('spg-member.webmanifest') && backup.includes('spg-member.webmanifest'),
+    'Member web push integration must appear in both live and fallback UI.');
+  const pushClient=await read('public/assets/spg-push-client.js');
+  const pushSw=await read('public/spg-push-sw.js');
+  ensure(pushClient.includes('Notification.requestPermission()') &&
+         pushClient.includes('btn.addEventListener("click",toggle)') &&
+         pushClient.includes('spg_member_session') &&
+         pushSw.includes('addEventListener("push"'),
+    'Member browser push must be opt-in and use a real Service Worker.');
   const uxScript=await read('public/assets/member-ux.js');
   const uxStyle=await read('public/assets/member-ux.css');
   ensure(uxScript.includes('enhanceModal') && uxScript.includes('enhancePromo') &&
@@ -184,6 +194,9 @@ async function run() {
   ensure(rendered.includes('src="/assets/member-ux.js"') &&
          rendered.includes('href="/assets/member-ux.css"'),
     'Live Member did not load responsive UX and accessibility improvements.');
+  ensure(rendered.includes('src="/assets/spg-push-client.js"') &&
+         rendered.includes('href="/spg-member.webmanifest"'),
+    'Live Member did not load opt-in browser push notification controls.');
   ensure(rendered.includes('id="authScreen"') && rendered.includes('id="mainScreen"'),
     'Live Member login or dashboard missing.');
   ensure(rendered.includes('/rest/v1/rpc/'), 'Member Supabase RPC requests not found.');
