@@ -29,7 +29,7 @@
     nav.forEach(function(n){n.classList.toggle("active",n.getAttribute("data-page")===page);});
     if(typeof render==="function")render();
     enhance();
-    if(typeof window.scrollTo==="function")window.scrollTo({top:0,left:0,behavior:"instant"});
+    if(typeof window.scrollTo==="function")window.scrollTo({top:0,left:0,behavior:"auto"});
     return true;
   }
   function enhanceNav(){
@@ -175,7 +175,7 @@
         promoPauseUntil=Date.now()+30000;
       if(btn && btn.closest && btn.closest("#mainScreen .nav")) {
         Promise.resolve().then(function(){
-          if(typeof window.scrollTo==="function")window.scrollTo({top:0,left:0,behavior:"instant"});
+          if(typeof window.scrollTo==="function")window.scrollTo({top:0,left:0,behavior:"auto"});
         });
       }
     },true);

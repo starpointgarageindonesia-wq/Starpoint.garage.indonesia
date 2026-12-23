@@ -7,7 +7,7 @@ body {overflow-x:hidden}
 #page .row strong,#page .quote-row strong,#page .quote-total strong,#page .meta{min-width:0}
 #page .headline{flex-wrap:wrap;align-items:center}
 #page .headline h2{line-height:1.2}
-#page img,.sheet img{max-width:100%;height:auto}
+#page img,.sheet img{max-width:100%} /* Preserve service-card crop and QR proportions. */
 #mainScreen .nav button{min-height:48px;touch-action:manipulation;font-size:clamp(10px,2.9vw,12px)!important}
 #mainScreen .nav button[aria-current="page"]{color:#f1cf82}
 #mainScreen .nav button[aria-current="page"] i{color:inherit}
