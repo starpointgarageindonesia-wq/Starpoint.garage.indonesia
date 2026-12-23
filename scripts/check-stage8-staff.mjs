@@ -49,4 +49,26 @@ for(const [role,branch] of roles){
   assert.ok(/masuk|login|password/i.test(html),role+" login form marker absent");
   console.log("PASS:",role,"live staff login HTML reachable read-only.");
 }
+// Probe only documented or explicitly configured staff domains.
+// A DNS/WAF denial is a DEPLOYMENT WARNING, not evidence that the Supabase app failed.
+const gateways=[
+  ["owner-app","https://owner.starpointgarage.com"],
+  ...(process.env.SPG_TECHNICIAN_ORIGIN
+    ? [["technician-app",process.env.SPG_TECHNICIAN_ORIGIN]] : [])
+];
+for(const [role,base] of gateways){
+  try {
+    const target=new URL("/health",base);
+    if(target.protocol!=="https:")throw Error("HTTPS is required");
+    const result=await remote(target.toString());
+    const data=await result.json();
+    if(result.status===200 && data.ok===true && data.upstream==="verified") {
+      console.log("PASS:",role,"public web gateway has the new verified upstream health check.");
+    } else {
+      console.warn("WARNING:",role,"public web gateway health has not confirmed the new deploy (status",result.status,").");
+    }
+  }catch(_){
+    console.warn("WARNING:",role,"custom-domain health could not be verified; check Cloudflare deployment and DNS.");
+  }
+}
 console.log("PASS: Stage 8 staff web preflight completed, no transaction created.");
