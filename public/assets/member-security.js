@@ -119,7 +119,52 @@
       return new File([blob],"bukti-pembayaran.jpg",{type:"image/jpeg"});
     }finally{decoded.close(decoded.image);}
   }
+  function wipePrivateState(s) {
+    if(!s || typeof s!=="object")return;
+    s.member=null;
+    s.home={promotions:[]};
+    s.bookings=[];
+    s.history=[];
+    s.notifications=[];
+    s.vouchers=[];
+    s.points={balance:0,rupiah_value:0,recent:[]};
+    s.page="home";
+    if(typeof window!=="undefined")window.spgCapturedPaymentProof=null;
+    // Public service catalog is retained; no Member identity/transaction data is cached.
+  }
   function install() {
+    if(typeof window.clearSession==="function" && !window.clearSession.__spgSecure) {
+      var oldClear=window.clearSession;
+      var safeClear=function(){
+        try{var s=typeof state!=="undefined"?state:null;wipePrivateState(s);}
+        finally{return oldClear.apply(this,arguments);}
+      };
+      safeClear.__spgSecure=true;
+      window.clearSession=safeClear;
+    }
+    if(typeof window.saveSession==="function" && !window.saveSession.__spgSecure) {
+      var oldSave=window.saveSession;
+      var safeSave=function(){
+        // All login/register flows reset previous Member state before applying a new session.
+        try{var s=typeof state!=="undefined"?state:null;wipePrivateState(s);}
+        finally{return oldSave.apply(this,arguments);}
+      };
+      safeSave.__spgSecure=true;
+      window.saveSession=safeSave;
+    }
+    if(typeof window.addEventListener==="function" && !window.__spgSecurityStorageListener) {
+      window.__spgSecurityStorageListener=true;
+      window.addEventListener("storage",function(event){
+        if(event.key==="spg_member_session" && event.oldValue!==event.newValue) {
+          var s;
+          try{s=typeof state!=="undefined"?state:null;}catch(_){s=null;}
+          wipePrivateState(s);
+          // Refresh so each tab rechecks the currently persisted login identity.
+          if(window.location&&typeof window.location.reload==="function")
+            window.location.reload();
+        }
+      });
+    }
     if(typeof window.uploadPaymentProof==="function" && !window.uploadPaymentProof.__spgSecure) {
       var previousUpload=window.uploadPaymentProof;
       var wrappedUpload=async function(file,bookingId){
@@ -152,7 +197,8 @@
     magicMatches:magicMatches,
     validAmount:validAmount,
     validatePayment:validatePayment,
-    secureProof:secureProof
+    secureProof:secureProof,
+    wipePrivateState:wipePrivateState
   });
   if(document.readyState==="loading")
     document.addEventListener("DOMContentLoaded",install,{once:true});

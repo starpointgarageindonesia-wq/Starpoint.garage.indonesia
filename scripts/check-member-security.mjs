@@ -10,7 +10,11 @@ const paymentOriginal=async function(){calls++;await new Promise(res=>{release=r
 const context={
   window:{
     uploadPaymentProof:async()=>({ok:true}),
-    rpc:paymentOriginal
+    rpc:paymentOriginal,
+    clearSession(){context.state.session=null;},
+    saveSession(d){context.state.session=d.session;},
+    addEventListener(type,fn){if(type==="storage")context.onStorage=fn;},
+    location:{reload(){context.reloadCount=(context.reloadCount||0)+1;}}
   },
   document:{readyState:"complete",addEventListener(){}},
   state:{
@@ -44,6 +48,8 @@ assert.equal(validatePayment("member_submit_job_payment",job,{...context.state,s
 assert.equal(validatePayment("member_booking_quote",{},null).ok,true);
 assert.ok(context.window.rpc.__spgSecure);
 assert.ok(context.window.uploadPaymentProof.__spgSecure);
+assert.ok(context.window.clearSession.__spgSecure);
+assert.ok(context.window.saveSession.__spgSecure);
 const first=context.window.rpc("member_submit_job_payment",job);
 await assert.rejects(context.window.rpc("member_submit_job_payment",job),/sedang diproses/i);
 release();
@@ -52,10 +58,34 @@ assert.equal(calls,1,"Duplicate payment RPC was invoked");
 const ordinary=context.window.rpc("member_home",{});
 release();await ordinary;
 assert.equal(calls,2);
+context.state.member={id:"member-old"};
+context.state.history=[{id:"previous-user-history"}];
+context.state.vouchers=[{code:"PRIVATE"}];
+context.state.notifications=[{body:"PRIVATE"}];
+context.state.home={active_job:{id:"private-job"}};
+context.state.points={balance:99999};
+context.window.clearSession();
+assert.equal(context.state.session,null);
+assert.equal(context.state.member,null);
+assert.equal(context.state.history.length,0);
+assert.equal(context.state.vouchers.length,0);
+assert.equal(context.state.notifications.length,0);
+assert.equal(context.state.home.active_job,undefined);
+assert.equal(context.state.points.balance,0);
+context.state.member={id:"previous-user"};
+context.state.bookings=[{id:"secret-booking"}];
+context.window.saveSession({session:{access_token:"new-user-session"}});
+assert.equal(context.state.bookings.length,0,"Old user's booking must not survive account switch");
+assert.equal(context.state.member,null,"Old user profile must be cleared before another user logs in");
+assert.equal(context.state.session.access_token,"new-user-session");
+context.state.history=[{id:"secret-history"}];
+context.onStorage({key:"spg_member_session",oldValue:"old",newValue:"new"});
+assert.equal(context.state.history.length,0,"Other-tab account switch must clear current Member data");
+assert.equal(context.reloadCount,1,"Other-tab auth change triggers an identity-safe reload");
 const head=await readFile(resolve("public/_headers"),"utf8");
 for(const path of ["/member.html","/member-backup.html","/reset-password.html"])
  assert.ok(head.includes(path),"Missing security headers for "+path);
 for(const h of ["Cache-Control: no-store","X-Frame-Options: DENY",
                "Content-Security-Policy: base-uri 'self'; frame-ancestors 'none'; object-src 'none'"])
  assert.ok(head.includes(h));
-console.log("PASS: Payment amount and pending balance, payment-proof signatures, document EXIF removal path, duplicate RPC prevention, and Member security response headers.");
+console.log("PASS: Payments, proof image safeguards, duplicate RPC guard, session logout, cross-account data isolation, and Member security headers.");
