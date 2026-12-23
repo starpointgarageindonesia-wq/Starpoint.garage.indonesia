@@ -19,6 +19,14 @@
 - Hasil `SET LOCAL ROLE` menguji kebijakan database dalam simulasi claim, bukan validasi JWT sungguhan melalui login pelanggan dua perangkat. Pengujian login E2E tetap penting.
 - **Backup/restore database dan peninjauan seluruh `SECURITY DEFINER` RPC** belum terverifikasi; jangan klaim 100% final untuk keamanan produksi.
 
+## Hasil rilis publik terakhir yang terverifikasi
+
+- **Member**, `https://starpointgarage.com/member`: [GitHub Actions SUCCESS](https://github.com/starpointgarageindonesia-wq/Starpoint.garage.indonesia/actions/runs/51281638994). Pada eksekusi ulang, tujuh aset publik sesuai hash GitHub dan 16 uji Chromium untuk HP/tablet lulus, termasuk perubahan akun dan opt-in push.
+- **Owner dan Teknisi**, `owner.starpointgarage.com` dan `teknisi.starpointgarage.com`: [GitHub Actions SUCCESS](https://github.com/starpointgarageindonesia-wq/Starpoint.garage.indonesia/actions/runs/51281639078). Kedua domain mengirim HTML live dengan helper sharelok dan Web Push versi terbaru, serta `/health` memverifikasi Supabase.
+- **API Web Push**: [GitHub Actions SUCCESS](https://github.com/starpointgarageindonesia-wq/Starpoint.garage.indonesia/actions/runs/51260974164); VAPID publik, pendaftaran/tombol tes memerlukan autentikasi, dan dispatch internal ditolak jika tidak berwenang.
+- **Cloudflare website utama**: Git-based deployment bawaan berhasil menyajikan versi sumber terbaru. GitHub workflow `.github/workflows/deploy-starpoint-cloudflare.yml` disediakan **hanya untuk manual emergency deploy**, tidak berjalan otomatis agar tidak memicu deployment ganda. Jika digunakan, memerlukan `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID` yang disimpan sebagai GitHub Secrets. Keduanya belum dikonfigurasi pada pemeriksaan pertama, jadi manual emergency deploy saat itu tidak dilakukan.
+- **Batasnya:** seluruh penanda SUCCESS di atas membuktikan rilis source dan pengujian sintetik/data production read-only. Bukan bukti push sungguhan diterima HP pelanggan atau bukti pemindahan uang sungguhan.
+
 ## C. Langkah penerimaan perangkat (tanpa berbagi password kepada ChatGPT)
 1. Masuk melalui tombol Member pada website utama; Owner dan Teknisi masuk ke domainnya sendiri.
 2. Tekan **Aktifkan Notifikasi** di ketiga portal. Pada iPhone/iPad, gunakan Bagikan → Tambah ke Layar Utama → buka dari ikon.
