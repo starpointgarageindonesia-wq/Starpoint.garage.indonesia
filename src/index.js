@@ -73,6 +73,9 @@ html=html.replace("if(a==='logout')logout();","if(a==='logout'){spgReleaseCamera
 return html;
 }
 function inlineCashier(html){
+html=html.replace("<button data-page=\"scan\"><i><svg class=\"icon-svg\" viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\"/><path d=\"M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14h1v2\"/></svg></i>Scan QR</button>",'');
+html=html.replace('<h2>Scan QR Member</h2><p>Kamera aktif otomatis</p>','<h2>Scan QR Member</h2><p>Scan QR atau cari nomor WhatsApp</p><button class="btn btn-dark" data-act="backcashier">Kembali ke Kasir</button>');
+html=html.replace("if(a==='scan')go('scan');","if(a==='scan')go('scan');if(a==='backcashier')go('cashier');");
 html=reuseScannerCamera(html);
 html=phoneMemberSearch(html);
   const go="if(page==='scan')requestAnimationFrame(()=>startScanner());";
@@ -84,7 +87,7 @@ html=phoneMemberSearch(html);
   html=html.replace("function closeSheet(){stopScanner();$('#sheetRoot').innerHTML='';}","function closeSheet(){stopScanner();$('#sheetRoot').innerHTML='';if(state.page==='cashier'&&$('#page').querySelector('#txForm'))$('#page').innerHTML='';}");
   return html;
 }
-const CASHIER_SCAN_FALLBACK = "(function(){function add(){var form=document.querySelector('#txForm');if(!form)return;var head=form.previousElementSibling;if(!head||!head.classList.contains('sheet-head')||head.querySelector('.spg-cashier-scan'))return;var b=document.createElement('button');b.type='button';b.className='btn btn-dark spg-cashier-scan';b.textContent='Scan Member';b.onclick=function(){var n=document.querySelector('.nav [data-page=\"scan\"]');if(n){var close=head.querySelector('[data-close]');if(close)close.click();n.click();}};head.appendChild(b);}function start(){add();new MutationObserver(add).observe(document.body,{childList:true,subtree:true});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();})();";
+const CASHIER_SCAN_FALLBACK = "(function(){function add(){var form=document.querySelector('#txForm');if(!form)return;var head=form.previousElementSibling;if(!head||!head.classList.contains('sheet-head')||head.querySelector('.spg-cashier-scan'))return;var b=document.createElement('button');b.type='button';b.className='btn btn-dark spg-cashier-scan';b.textContent='Scan Member';b.onclick=function(){var n=document.querySelector('.nav [data-page=\"scan\"]');var close=head.querySelector('[data-close]');if(close)close.click();if(n)n.click();else if(typeof go==='function')go('scan');};head.appendChild(b);}function start(){add();new MutationObserver(add).observe(document.body,{childList:true,subtree:true});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();})();";
 const pageHeaders = {
   "Content-Type": "text/html; charset=utf-8",
   "Cache-Control": "no-store, no-cache, must-revalidate",
