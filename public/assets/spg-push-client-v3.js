@@ -13,11 +13,27 @@
     ROLE==="technician"?"spg_tech_session":"spg_member_session";
   var API="https://msvdxyicostwztisvbvl.supabase.co/functions/v1/spg-web-push";
   var BUSY=false,scheduled=false;
+  var BINDING_KEY="spg_push_bound_account_"+ROLE;
+  var lastToken="";
   function token(){
     try{
       var s=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");
       return typeof s?.access_token==="string"?s.access_token:"";
     }catch(_){return "";}
+  }
+  // JWT sub is used only to detect account changes in this browser.
+  // Server-side Web Push registration always verifies the bearer token independently.
+  function accountFromToken(t){
+    try{
+      var part=String(t||"").split(".")[1];
+      if(!part)return "";
+      var json=JSON.parse(atob(part.replace(/-/g,"+").replace(/_/g,"/")
+        .padEnd(Math.ceil(part.length/4)*4,"=")));
+      return typeof json.sub==="string" && /^[0-9a-f-]{36}$/i.test(json.sub) ? json.sub : "";
+    }catch(_){return "";}
+  }
+  function tokenFromRaw(raw){
+    try{return JSON.parse(raw||"null")?.access_token||"";}catch(_){return "";}
   }
   function supported(){
     return !!(window.isSecureContext && "serviceWorker" in navigator &&
@@ -72,6 +88,16 @@
     try{
       var reg=await navigator.serviceWorker.getRegistration(path());
       var sub=reg&&await reg.pushManager.getSubscription();
+      var account=accountFromToken(token());
+      var bound=localStorage.getItem(BINDING_KEY)||"";
+      if(sub && account && bound!==account){
+        // A Web Push subscription belongs to one user, not merely one browser origin.
+        // Unknown legacy subscriptions are also reset before another account can use them.
+        await sub.unsubscribe();
+        localStorage.removeItem(BINDING_KEY);
+        sub=null;
+        status("Langganan akun sebelumnya dinonaktifkan; aktifkan ulang untuk akun ini.");
+      }
       btn.textContent=buttonText(!!sub);
       if(testButton)testButton.hidden=!sub;
       if(sub)status("Notifikasi web aktif di perangkat ini.");
@@ -102,6 +128,8 @@
     }
     try{
       await post("/subscribe",{role:ROLE,subscription:sub.toJSON()},t);
+      var uid=accountFromToken(t);
+      if(uid)localStorage.setItem(BINDING_KEY,uid);
     }catch(e){
       await sub.unsubscribe().catch(function(){});
       throw e;
@@ -109,15 +137,19 @@
     status("Notifikasi aktif. Browser akan menerima pemberitahuan booking dan pembayaran.");
   }
   async function disable(capturedToken){
-    if(!("serviceWorker" in navigator))return;
-    var reg=await navigator.serviceWorker.getRegistration(path());
-    var sub=reg&&await reg.pushManager.getSubscription();
-    if(!sub)return;
     try{
-      if(capturedToken)await post("/unsubscribe",{endpoint:sub.endpoint},capturedToken);
+      if(!("serviceWorker" in navigator))return;
+      var reg=await navigator.serviceWorker.getRegistration(path());
+      var sub=reg&&await reg.pushManager.getSubscription();
+      if(!sub)return;
+      try{
+        if(capturedToken)await post("/unsubscribe",{endpoint:sub.endpoint},capturedToken);
+      }finally{
+        // Always stop delivery locally, even when old server tokens have expired.
+        await sub.unsubscribe();
+      }
     }finally{
-      // Even if the account token expired, stop this browser receiving its old push subscription.
-      await sub.unsubscribe();
+      localStorage.removeItem(BINDING_KEY);
     }
   }
   async function toggle(){
@@ -153,19 +185,28 @@
     finally{BUSY=false;btn.disabled=false;}
   }
   function logoutHook(){
-    if(typeof window.clearSession!=="function"||window.clearSession.__spgPushWrapped)return;
-    var original=window.clearSession;
-    var wrapped=function(){
-      var t=token();
-      // Never hold up logout on a network response; immediately unsubscribe locally.
-      disable(t).catch(function(){});
-      return original.apply(this,arguments);
-    };
-    wrapped.__spgPushWrapped=true;
-    window.clearSession=wrapped;
+    ["clearSession","logout"].forEach(function(name){
+      if(typeof window[name]!=="function"||window[name].__spgPushWrapped)return;
+      var original=window[name];
+      var wrapped=function(){
+        // Never delay logout; best-effort unsubscribe on this browser.
+        disable(token()).catch(function(){});
+        return original.apply(this,arguments);
+      };
+      wrapped.__spgPushWrapped=true;
+      window[name]=wrapped;
+    });
   }
   function mount(){
     logoutHook();
+    var current=token();
+    var before=accountFromToken(lastToken);
+    var after=accountFromToken(current);
+    if(before && before!==after){
+      var previous=lastToken;
+      lastToken=current;
+      disable(previous).catch(function(){});
+    }else lastToken=current;
     var main=document.getElementById("mainScreen");
     var header=main&&main.querySelector("header.topbar");
     if(!main||!header)return;
@@ -207,7 +248,11 @@
     }
     window.addEventListener("storage",function(e){
       if(e.key===SESSION_KEY){
-        if(!e.newValue)disable(e.oldValue&&JSON.parse(e.oldValue)?.access_token).catch(function(){});
+        var oldToken=tokenFromRaw(e.oldValue);
+        var newToken=tokenFromRaw(e.newValue);
+        var oldAccount=accountFromToken(oldToken);
+        if(oldAccount && oldAccount!==accountFromToken(newToken))
+          disable(oldToken).catch(function(){});
         schedule();
       }
     });
