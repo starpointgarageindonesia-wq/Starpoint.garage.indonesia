@@ -49,6 +49,12 @@ async function setup(page,{signedIn=false}={}){
   await page.route("https://msvdxyicostwztisvbvl.supabase.co/**",async route=>{
     const url=new URL(route.request().url());
     const name=url.pathname.split("/").at(-1);
+    // Playwright uses last-registered matching route first. Delegate the HTML
+    // upstream to the dedicated safe fixture handler rather than blocking it.
+    if(url.pathname==="/functions/v1/member-app"){
+      await route.fallback();
+      return;
+    }
     if(!url.pathname.startsWith("/rest/v1/rpc/")){
       await route.fulfill(json(403,{message:"External service intentionally disabled in synthetic E2E"}));
       return;
@@ -119,7 +125,7 @@ function localDateTomorrow(){
   const p=n=>String(n).padStart(2,"0");
   return date.getFullYear()+"-"+p(date.getMonth()+1)+"-"+p(date.getDate())+"T11:00";
 }
-test("T7-01: Member website signup and login route display without an APK",async({page})=>{
+test("T7-01: Member website signup and login route display through the web",async({page})=>{
   await setup(page);
   const errors=await openPortal(page,"/member.html?mode=daftar");
   await expect(page.locator("#authScreen")).toBeVisible();
