@@ -1,5 +1,6 @@
 /** Stage 8 read-only Owner and Technician health regression + live login smoke. */
 import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
 const github="https://raw.githubusercontent.com/starpointgarageindonesia-wq/Starpoint.garage.indonesia/";
 const origin="https://msvdxyicostwztisvbvl.supabase.co/functions/v1/";
 const roles=[["owner-app","deploy-owner-spg-2026"],["technician-app","deploy-teknisi-spg-2026"]];
@@ -15,6 +16,9 @@ for(const [role,branch] of roles){
   const source=await fetched.text();
   assert.ok(source.includes('const APP_URL = "'+origin+role+'/";'),role+" targets wrong backend");
   assert.ok(!source.includes("service_role"),role+" source must not expose secrets");
+  assert.ok(source.includes("const STAFF_LINKIFIER = ") &&
+    source.includes('data-spg-staff-shareloc="v1"'),
+    role+" missing the inline Home Service shareloc enhancer");
   const worker=(await import("data:text/javascript,"+encodeURIComponent(source))).default;
   const url="https://staff.example.invalid";
   const fixture='<!doctype html><html><head><title>Starpoint '+role+'</title><base href="/functions/v1/'+role+'/"></head><body>'+("Starpoint Garage ".repeat(120))+'</body></html>';
@@ -25,7 +29,12 @@ for(const [role,branch] of roles){
     assert.equal((await r.json()).upstream,"verified");
     r=await worker.fetch(new Request(url+"/"));
     assert.equal(r.status,200);
-    assert.ok((await r.text()).includes('<base href="/">'));
+    const rendered=await r.text();
+    assert.ok(rendered.includes('<base href="/">'));
+    assert.ok(rendered.includes('data-spg-staff-shareloc="v1"'),
+      role+" Worker page missing shareloc enhancer");
+    const helper=await readFile("public/assets/staff-home-service-links.js","utf8");
+    assert.ok(rendered.includes(helper),role+" staff Worker inline helper differs from browser-tested source");
     assert.ok((r.headers.get("cache-control")||"").includes("no-store"));
     assert.equal((await worker.fetch(new Request(url+"/",{method:"POST"}))).status,405);
     globalThis.fetch=async()=>new Response("Backend down",{status:503,headers:{"content-type":"text/plain"}});
@@ -70,17 +79,23 @@ for(const [role,base] of gateways){
   try {
     const target=new URL("/health",base);
     if(role==="technician-app"&&!process.env.SPG_TECHNICIAN_ORIGIN)
-      console.log("INFO: checking candidate technician.starpointgarage.com domain; confirm Cloudflare binding before treating as official.");
+      console.log("INFO: verifying teknisi.starpointgarage.com Cloudflare domain.");
     if(target.protocol!=="https:")throw Error("HTTPS is required");
     const result=await remote(target.toString());
     const data=await result.json();
     if(result.status===200 && data.ok===true && data.upstream==="verified") {
       console.log("PASS:",role,"public web gateway has the new verified upstream health check.");
+      const livePage=await remote(new URL("/",base).toString());
+      assert.equal(livePage.status,200,role+" public staff web homepage unavailable");
+      const body=await livePage.text();
+      assert.ok(body.includes('data-spg-staff-shareloc="v1"'),
+        role+" public Cloudflare Worker lacks the newly deployed Home Service linkifier");
+      console.log("PASS:",role,"staff Sharelok helper is live on Cloudflare.");
     } else {
       console.warn("WARNING:",role,"public web gateway health has not confirmed the new deploy (status",result.status,").");
     }
-  }catch(_){
-    console.warn("WARNING:",role,"custom-domain health could not be verified; check Cloudflare deployment and DNS.");
+  }catch(error){
+    console.warn("WARNING:",role,"custom-domain health or Sharelok deployment not verified:",String(error.message).slice(0,150));
   }
 }
 console.log("PASS: Stage 8 staff web preflight completed, no transaction created.");
