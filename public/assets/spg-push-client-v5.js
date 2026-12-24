@@ -127,6 +127,8 @@
       // after the user interacts with the controls.
       if(!sub && Notification.permission==="denied")
         status("Izin notifikasi diblokir. Ubah di pengaturan perangkat.",true);
+    
+      if(ROLE==="technician"){var bar=document.getElementById("spgPushControls");if(bar){bar.hidden=!!sub;bar.style.display=sub?"none":"flex";}if(sub)status("");if(testButton)testButton.hidden=true;}
     }catch(_){status("Status notifikasi belum dapat diperiksa.",true);
       if(ROLE==="member"){memberPushActive=null;placeMemberControls();}
     }
@@ -297,7 +299,7 @@
         schedule();
       }
     });
-    window.addEventListener("focus",function(){schedule();if(ROLE==="member" && !BUSY)syncState();});
+    window.addEventListener("focus",function(){schedule();if((ROLE==="member"||ROLE==="technician") && !BUSY)syncState();});
   }
   window.SPGWebPush=Object.freeze({role:ROLE,supported:supported,needsHomeScreen:needsHomeScreen,enable:enable,disable:disable,syncState:syncState});
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
