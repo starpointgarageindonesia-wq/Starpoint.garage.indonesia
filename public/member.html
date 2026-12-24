@@ -68,7 +68,7 @@ a{color:#946522}
   var syncGuard = "<style id=\"spg-hide-legacy-sync-v2\">html body #mainScreen #spgWorkSyncBar#spgWorkSyncBar,html body #spgWorkSyncBar#spgWorkSyncBar,html body #spgWorkSyncRefresh#spgWorkSyncRefresh,html body #spgWorkSyncText#spgWorkSyncText{display:none!important;visibility:hidden!important;margin:0!important;padding:0!important;height:0!important;min-height:0!important}</style><script id=\"spg-remove-legacy-sync-v2\">(function(){function clean(){var el=document.getElementById(\"spgWorkSyncBar\");if(el)el.remove();}if(typeof MutationObserver!==\"undefined\")new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true});if(document.readyState===\"loading\")document.addEventListener(\"DOMContentLoaded\",clean,{once:true});else clean();window.addEventListener(\"pageshow\",clean);})();<\/script>";
   function stripLegacySync(page) {
     if(!page.includes('spg-hide-legacy-sync-v2'))page=page.replace(/<head(?:\s[^>]*)?>/i,function(tag){return tag+syncGuard;});
-    return page.replace(/((?:src|href)=["']\/assets\/(?:member-work-sync\.js|member-simple-v1\.css|member-benefits\.js))(?:\?[^"'\s]*)?(["'])/gi,"$1?v=20261224-sync-off-v2$2").replace(/(member-simple-v1\.css)\?v=20261224-sync-off-v2/g,"$1?v=20261224-qr-black-v1");
+    return page.replace(/((?:src|href)=["']\/assets\/(?:member-work-sync\.js|member-simple-v1\.css|member-benefits\.js))(?:\?[^"'\s]*)?(["'])/gi,"$1?v=20261224-booking-clean-v3$2").replace(/(member-simple-v1\.css)\?v=20261224-booking-clean-v3/g,"$1?v=20261224-booking-clean-v3");
   }
   function prepare(page) {
     if (typeof page !== "string" || page.length < 10000 || page.length > 5000000 ||
