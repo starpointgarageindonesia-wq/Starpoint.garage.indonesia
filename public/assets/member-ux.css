@@ -89,3 +89,6 @@ button,.btn,a,[role="button"]{-webkit-tap-highlight-color:transparent}
   .spg-ux-skeleton > div{animation:none;background:#1b1c1e}
   #spgPromoTrack{scroll-behavior:auto!important}
 }
+
+html body #mainScreen{background:radial-gradient(ellipse at 95% 0%,rgba(160,24,38,.20),transparent 38%),linear-gradient(155deg,#17171c 0%,#303038 44%,#19191f 100%)!important;min-height:100dvh;}
+html body #mainScreen>.content,html body #mainScreen #page{background:transparent!important;}
