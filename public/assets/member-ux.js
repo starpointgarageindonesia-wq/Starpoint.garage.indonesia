@@ -163,9 +163,60 @@
       }
     }catch(_){}
   }
+
+  function referralToast(message){if(typeof showToast==="function")showToast(message);}
+  function referralCodeFromURL(){
+    try{return (new URLSearchParams(location.search).get("ref")||"").trim().toUpperCase().slice(0,40);}catch(_){return "";}
+  }
+  function enhanceReferralRegistration(){
+    var form=document.getElementById("registerForm"),button=document.getElementById("registerBtn");
+    if(!form||!button||form.querySelector("#spgReferralRegistration")||typeof form.onsubmit!=="function")return;
+    var field=document.createElement("div");field.className="field";
+    field.innerHTML='<label for="spgReferralRegistration">Kode undangan teman (opsional)</label><input id="spgReferralRegistration" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="Kode member teman">';
+    field.querySelector("input").value=referralCodeFromURL();
+    button.insertAdjacentElement("beforebegin",field);
+    var original=form.onsubmit;
+    form.onsubmit=async function(event){
+      var code=field.querySelector("input").value.trim();
+      var before=getState();var previous=before&&before.session&&before.session.access_token;
+      await original.call(this,event);
+      var after=getState(),current=after&&after.session&&after.session.access_token;
+      if(!code||!current||current===previous||!isSignedIn()||typeof rpc!=="function")return;
+      try{await rpc("member_claim_referral",{p_code:code});referralToast("Kode undangan berhasil dicatat.");}
+      catch(_){referralToast("Kode undangan belum tercatat. Coba lagi melalui Akun.");}
+    };
+  }
+  function enhanceReferralAccount(){
+    var s=getState(),page=document.getElementById("page");
+    if(!s||s.page!=="account"||!page||!isSignedIn()||typeof rpc!=="function"||page.querySelector("#spgReferralCard"))return;
+    var card=document.createElement("section");card.className="section";card.id="spgReferralCard";
+    card.innerHTML='<div class="section-title"><h3>Ajak Teman · Diskon 10%</h3></div><div class="card"><p style="margin:0 0 12px;line-height:1.5">Dapatkan voucher 10% setelah teman yang kamu undang menyelesaikan transaksi pertama yang lunas.</p><div id="spgReferralStatus" role="status">Memuat kode undangan...</div><div id="spgReferralActions" hidden><div class="row"><span>Kode undangan</span><strong id="spgReferralCode"></strong></div><button type="button" class="btn btn-primary btn-block" id="spgReferralShare" style="margin-top:10px">Bagikan Undangan</button><p id="spgReferralCounts" style="font-size:12px;margin:10px 0"></p><div id="spgReferralClaim" hidden><div class="field"><label for="spgReferralInput">Punya kode undangan teman?</label><input id="spgReferralInput" maxlength="40" autocapitalize="characters" autocomplete="off"></div><button type="button" class="btn btn-ghost btn-block" id="spgReferralSubmit">Simpan Kode</button></div></div></div>';
+    var actions=page.querySelector(".account-actions");if(actions)actions.insertAdjacentElement("beforebegin",card);else page.appendChild(card);
+    var statusNode=card.querySelector("#spgReferralStatus"),actionNode=card.querySelector("#spgReferralActions");
+    async function load(){
+      try{
+        var data=await rpc("member_referral_status",{});if(!card.isConnected)return;
+        statusNode.textContent=data.claimed?"Kode undangan teman sudah tercatat.":"";
+        actionNode.hidden=false;
+        card.querySelector("#spgReferralCode").textContent=data.code;
+        card.querySelector("#spgReferralCounts").textContent="Menunggu transaksi: "+Number(data.pending||0)+" · Berhasil: "+Number(data.rewarded||0);
+        var claim=card.querySelector("#spgReferralClaim");claim.hidden=!data.can_claim;
+        var input=card.querySelector("#spgReferralInput");if(!input.value)input.value=referralCodeFromURL();
+        card.querySelector("#spgReferralShare").onclick=async function(){
+          var link=new URL("/member.html",location.origin);link.searchParams.set("mode","daftar");link.searchParams.set("ref",data.code);
+          var message="Gabung Starpoint Garage: "+link.href+" | Kode undangan: "+data.code;
+          try{if(navigator.share){await navigator.share({title:"Starpoint Garage",text:message});}else if(navigator.clipboard){await navigator.clipboard.writeText(message);referralToast("Undangan disalin.");}else if(typeof safeCopy==="function"){safeCopy(message,"Undangan disalin.");}}
+          catch(e){if(e&&e.name!=="AbortError")referralToast("Tidak dapat membagikan. Salin kode undangan.");}
+        };
+        var submit=card.querySelector("#spgReferralSubmit");
+        submit.onclick=async function(){if(!input.value.trim()||submit.disabled)return;submit.disabled=true;try{await rpc("member_claim_referral",{p_code:input.value.trim()});await load();referralToast("Kode undangan berhasil dicatat.");}catch(e){statusNode.textContent=String(e&&e.message||"Kode belum dapat disimpan.");}finally{submit.disabled=false;}};
+      }catch(_){if(card.isConnected)statusNode.textContent="Kode undangan belum dapat dimuat. Buka ulang menu Akun.";}
+    }
+    load();
+  }
   function enhance(){
     enhanceNav();enhanceLabels();enhanceLinks();enhanceLoading();
-    clearBusy();enhanceModal();enhancePromo();
+    clearBusy();enhanceModal();enhancePromo();enhanceReferralRegistration();enhanceReferralAccount();
   }
   function schedule(){
     if(queue)return;queue=true;
