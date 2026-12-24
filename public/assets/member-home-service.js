@@ -43,14 +43,14 @@
 
   function makeBookingNotes(mode, address, mapsLink, customerNotes) {
     var base = stripGenerated(customerNotes);
-    if (mode !== "home") return base || null;
+    if (mode !== "home" && mode !== "towing") return base || null;
     var addressText = String(address || "").trim().replace(/\s+/g, " ");
     var map = cleanMapLink(mapsLink);
     if (addressText.length < 12 || addressText.length > 190) throw Error("Isi alamat lengkap Home Service (12–190 karakter).");
     if (!map) throw Error("Masukkan tautan share lokasi Google Maps atau gunakan Lokasi HP.");
     var record = [
       START,
-      "Jenis booking: HOME SERVICE",
+      "Jenis booking: " + (mode === "towing" ? "ANTAR JEMPUT (TOWING)" : "HOME SERVICE"),
       "Alamat: " + addressText,
       "Sharelok: " + map,
       END
@@ -60,6 +60,12 @@
     return finalNotes;
   }
 
+  function transportFee(km, mode) {
+    if (mode === "garage") return 0;
+    if (!Number.isFinite(km) || km < 0 || km > 40) return null;
+    return (km <= 5 ? 0 : km <= 12 ? 10000 : km <= 20 ? 20000 : km <= 30 ? 30000 : 45000) + (mode === "towing" ? 10000 : 0);
+  }
+
   function styleOnce() {
     if (document.getElementById("spgHsStyle")) return;
     var style = document.createElement("style");
@@ -67,7 +73,7 @@
     style.textContent = [
       ".spg-hs-panel{margin:14px 0;padding:15px;border:1px solid #393338;border-radius:17px;background:#151416;color:#f6f5f3}",
       ".spg-hs-panel h4{margin:0 0 10px;font-size:15px;font-weight:800}",
-      ".spg-hs-switch{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px}",
+      ".spg-hs-switch{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:9px;margin:0 0 12px}",
       ".spg-hs-switch label{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 6px;border:1px solid #4b4348;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer}",
       ".spg-hs-switch label:has(input:checked){background:#3a171c;border-color:#f04454}",
       ".spg-hs-switch input{accent-color:#ef283c}",
@@ -97,7 +103,7 @@
       '<h4>Lokasi Pengerjaan</h4>' +
       '<div class="spg-hs-switch" role="radiogroup" aria-label="Pilih lokasi pengerjaan">' +
       '<label><input type="radio" name="spgVisitMode" value="garage" checked> Datang ke Outlet</label>' +
-      '<label><input type="radio" name="spgVisitMode" value="home"> Home Service</label></div>' +
+      '<label><input type="radio" name="spgVisitMode" value="home"> Home Service</label><label><input type="radio" name="spgVisitMode" value="towing"> Antar Jemput (Towing)</label></div>' +
       '<div class="spg-hs-fields" id="spgHsFields" hidden>' +
       '<label for="spgHsAddress">Alamat lengkap Home Service *</label>' +
       '<textarea id="spgHsAddress" maxlength="190" rows="3" autocomplete="street-address" placeholder="Nama jalan, nomor rumah, kelurahan, kecamatan, kota, patokan lokasi"></textarea>' +
@@ -107,7 +113,7 @@
       '<a href="https://www.google.com/maps/" target="_blank" rel="noopener noreferrer">Buka Google Maps</a></div>' +
       '<a id="spgHsPreview" class="spg-hs-preview" href="#" target="_blank" rel="noopener noreferrer" hidden>Lihat sharelok di peta</a>' +
       '<p class="spg-hs-info" id="spgHsStatus" role="status">Izinkan lokasi HP hanya jika ingin membagikannya. Atau salin tautan sharelok dari Google Maps.</p>' +
-      '<p class="spg-hs-info">Home Service bergantung pada jangkauan dan ketersediaan teknisi. Biaya kunjungan (jika ada) dikonfirmasi admin dan belum termasuk harga layanan yang ditampilkan.</p>' +
+      '<p class="spg-hs-info">Biaya transportasi dikonfirmasi admin berdasarkan jarak perjalanan.</p>' +
       '</div><p class="spg-hs-error" id="spgHsError" role="alert" hidden></p>';
     var notesField = notes.closest(".field") || notes.parentElement;
     if (!notesField || !notesField.parentNode) return;
@@ -118,7 +124,7 @@
     var error = panel.querySelector("#spgHsError");
     function syncMode() {
       var mode = panel.querySelector('input[name="spgVisitMode"]:checked');
-      fields.hidden = !mode || mode.value !== "home";
+      fields.hidden = !mode || mode.value === "garage";
       error.hidden = true;
     }
     radios.forEach(function (radio) { radio.addEventListener("change", syncMode); });
@@ -203,7 +209,8 @@
   window.SPGHomeService = Object.freeze({
     cleanMapLink: cleanMapLink,
     makeBookingNotes: makeBookingNotes,
-    stripGenerated: stripGenerated
+    stripGenerated: stripGenerated,
+    transportFee: transportFee
   });
   if (document.readyState === "loading")
     document.addEventListener("DOMContentLoaded", initialize, {once: true});
