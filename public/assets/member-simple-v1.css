@@ -456,3 +456,74 @@ body{
   #mainScreen .content{padding-left:20px!important;padding-right:20px!important}
   #sheetRoot .sheet{width:min(640px,100%)!important;border-radius:20px!important}
 }
+
+/* Starpoint Light Luxury — v2. Presentation only. */
+:root{color-scheme:light;--spg-simple-bg:#f8f6f2!important;--spg-simple-surface:#fff!important;--spg-simple-surface-2:#f4f1ec!important;--spg-simple-border:#e4ddd3!important;--spg-simple-text:#252329!important;--spg-simple-muted:#706963!important;--spg-simple-red:#bd1830!important;--spg-simple-red-soft:#fcecef!important;--bg:#f8f6f2!important;--panel:#fff!important;--panel2:#f4f1ec!important;--panel3:#ece7df!important;--line:#e4ddd3!important;--txt:#252329!important;--muted:#706963!important;--soft:#57514d!important;--red:#bd1830!important;--red2:#9b1427!important;--gold:#96703a!important;--ok:#13734d!important;--warn:#995b13!important;--blue:#2257a5!important;--shadow:0 8px 25px rgba(60,43,22,.08)!important;--spg-ux-outline:#a97832!important}
+html,html body{background:#f8f6f2!important;color:#252329!important}
+html body button,html body input,html body select,html body textarea{color:inherit}
+html body #mainScreen>.topbar,html body #mainScreen>.nav{background:rgba(255,255,255,.98)!important;border-color:#e4ddd3!important;box-shadow:0 3px 20px rgba(51,40,25,.06)!important;color:#252329!important}
+html body #mainScreen>.topbar::before,html body #mainScreen>.nav::before{background:#fff!important}
+html body .member-head strong,html body .headline h2,html body .section-title h3{color:#252329!important}
+html body .member-head span,html body .headline p,html body .meta,html body .row span,html body .field label,html body .activity-kicker,html body .service-tile .duration,html body .price-line,html body .service-option small,html body .vehicle-main small,html body .reward-value,html body .points-card span,html body .point-recent>div,html body .spg-work-note{color:#706963!important}
+html body .bell,html body .profile-btn,html body .close,html body .refresh,html body .search-row button{background:#fff!important;color:#302c28!important;border:1px solid #e4ddd3!important}
+html body .bell:hover,html body .profile-btn:hover{background:#f4f1ec!important}
+html body .bell-count{background:#bd1830!important;color:#fff!important;border-color:#fff!important}
+html body :is(.card,.activity-card,.activity-card.booking-active,.activity-card.work-active,.service-mini,.service-tile,.store-card,.qr-card,.profile-card,.vehicle.clean,.payment-panel,.service-option,.booking-card,.history-card,.quick,.bank-box,.bank-line,.quote-total,.payment-total-card,.quote-reward,.point-potential,.promo,.promo-feature){background:#fff!important;color:#252329!important;border-color:#e4ddd3!important;box-shadow:0 5px 18px rgba(60,43,22,.045)!important}
+html body :is(.hero,.reward-hero,.points-card){background:linear-gradient(135deg,#fffdf7,#f4e8d2)!important;color:#29241d!important;border:1px solid #dfc9a2!important;box-shadow:0 8px 25px rgba(86,59,25,.08)!important}
+html body :is(.hero,.promo-feature)::after{display:none!important}
+html body :is(.reward-balance,.points-card strong,.member-code,.price-line b,.status-price,.history-card .price,.quote-total strong,.payment-total-card strong){color:#29241d!important}
+html body :is(.hero-kicker,.points-card small,.service-mini span,.service-tile .consult,.wa-number,.quote-reward strong,.section-title button,.tiny-link,.activity-link,.spg-ux-home-link){color:#946522!important}
+html body :is(.hero p,.promo-feature p,.store-card p,.quote-reward span,.promo p){color:#706963!important}
+html body .spg-ux-actions button,html body .btn,html body .btn-dark,html body .btn-ghost,html body .service-tile .book-mini{background:#fff!important;color:#302c28!important;border:1px solid #dfd7ca!important}
+html body .spg-ux-actions button[data-spg-ux-go="booking"],html body .btn-primary,html body .seg button.active,html body .gold-btn{background:#bd1830!important;color:#fff!important;border-color:#a81529!important;box-shadow:0 5px 13px rgba(189,24,48,.13)!important}
+html body .btn-primary:hover,html body .spg-ux-actions button[data-spg-ux-go="booking"]:hover{background:#a81529!important}
+html body :is(.spg-work-block,.price-list,.history-count,.vehicle-icon,.tag,.point-rule,.seg,.service-search,.search-row input,.cat-btn,.payment-methods button,.reward-tabs button,.service-tabs button){background:#f5f2ed!important;color:#514a43!important;border-color:#e4ddd3!important}
+html body :is(.reward-tabs button.active,.service-tabs button.active,.cat-btn.active,.payment-methods button.active){background:#f9e9ed!important;color:#a81529!important;border-color:#d9a1ab!important}
+html body .row+.row,html body .point-row+.point-row{border-color:#eae5de!important}
+html body .empty{color:#706963!important;border-color:#d9d0c3!important;background:#fff!important}
+html body .badge{background:#eeeae4!important;color:#5c534a!important}
+html body :is(.badge.pending,.badge.unpaid,.pay-pending,.notice){background:#fff4dc!important;color:#86500d!important;border-color:#ebd5a5!important}
+html body :is(.badge.in_progress,.badge.partial){background:#e8f0ff!important;color:#2257a5!important}
+html body :is(.badge.completed,.badge.paid,.badge.confirmed){background:#e2f3e9!important;color:#146a43!important}
+html body :is(.badge.cancelled,.badge.rejected){background:#fce7eb!important;color:#a81529!important}
+html body .spg-work-step .spg-work-label{color:#706963!important}
+html body .spg-work-step.spg-current .spg-work-label{color:#a81529!important}
+html body .spg-work-step.spg-done .spg-work-label{color:#146a43!important}
+html body .step{background:#e4ddd3!important}html body .step.on{background:#bd1830!important}
+html body :is(.point-row b.earn,.point-recent .plus){color:#146a43!important}
+html body :is(.point-row b.redeem,.point-recent .minus){color:#a81529!important}
+html body :is(.wa-box,.btn-whatsapp,.account-actions .btn-whatsapp){background:#e6f5ec!important;color:#146a43!important;border-color:#b9ddc8!important}
+html body .wa-box strong{color:#146a43!important}
+html body .spg-promo-slide,html body .spg-promo-slide img{background:#eeeae4!important;border-color:#e4ddd3!important}
+html body .spg-promo-dots .spg-promo-dot::before{background:#c0b6a7!important}
+html body .spg-promo-dots .spg-promo-dot.active::before{background:#bd1830!important}
+html body .home-banner{border-color:#dfc9a2!important}
+html body .home-banner-inner,html body .home-banner h2,html body .home-banner p{color:#fff!important}
+html body .home-banner h2 b{color:#f1d398!important}
+html body .auth{background:#f8f6f2!important;color:#252329!important}
+html body .auth-card{background:#fff!important;color:#252329!important;border-color:#e4ddd3!important;box-shadow:0 16px 45px rgba(63,43,20,.09)!important}
+html body .auth-hero .brand.brand-logo-only small{color:#946522!important}
+html body .auth-hero .brand.brand-logo-only img{background:#191719!important;border-radius:10px!important;padding:8px!important;max-height:66px!important}
+html body #spg-startup{background:#f8f6f2!important}
+html body #spg-startup img{background:#191719!important;border-radius:15px!important;padding:14px!important}
+html body .auth-msg{color:#a81529!important}
+html body :is(.field input,.field select,.field textarea,.auth input,.auth select,.auth textarea,.sheet input,.sheet select,.sheet textarea){background:#fff!important;color:#252329!important;border:1px solid #ded6cb!important;caret-color:#bd1830!important}
+html body :is(input,textarea)::placeholder{color:#847b72!important;opacity:1}
+html body .field input[readonly]{background:#f4f1ec!important;color:#514a43!important}
+html body :is(input,select,textarea):focus{border-color:#a97832!important;box-shadow:0 0 0 3px #a9783222!important}
+html body :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline-color:#a97832!important;box-shadow:0 0 0 5px #a9783222!important}
+html body #sheetRoot .sheet,html body #sheetRoot .sheet .sheet-head{background:#fff!important;color:#252329!important;border-color:#e4ddd3!important}
+html body #sheetRoot .sheet{box-shadow:0 -12px 40px #39291e28!important}
+html body .sheet-wrap{background:#29231e80!important}
+html body .payment-panel.qris-panel{background:linear-gradient(135deg,#fffdf7,#f5ead6)!important;border-color:#dfc9a2!important}
+html body .payment-panel.qris-panel::before{color:#80591e!important;text-shadow:none!important}
+html body .payment-panel.qris-panel .payment-help{background:#fff!important;color:#514a43!important;border-color:#e4ddd3!important}
+html body .payment-panel.qris-panel .payment-help strong{color:#252329!important}
+html body .qris-pay,html body .qr-frame{background:#fff!important}
+html body #bkMotorSuggestions,html body #bkMotorSuggestions .bk-motor-option{background:#fff!important;color:#252329!important;border-color:#e4ddd3!important}
+html body #bkMotorSuggestions .bk-motor-option small{color:#946522!important}
+html body #bkMotorSuggestions .bk-motor-none{color:#706963!important}
+html body .spg-ux-skeleton>div{background:linear-gradient(100deg,#eee9e2 22%,#fff 40%,#eee9e2 60%)!important;border-color:#e4ddd3!important;background-size:200% 100%!important}
+html body #mainScreen>.nav button,html body #mainScreen>.nav button i{color:#706963!important}
+html body #mainScreen>.nav button.active,html body #mainScreen>.nav button.active i,html body #mainScreen>.nav button[aria-current="page"],html body #mainScreen>.nav button[aria-current="page"] i{color:#bd1830!important}
+html body .toast{background:#302c28!important;color:#fff!important}
