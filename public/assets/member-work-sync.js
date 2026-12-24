@@ -98,7 +98,8 @@
     var btn=document.createElement("button");
     btn.id="spgWorkSyncRefresh";
     btn.type="button";
-    btn.textContent="Perbarui";
+    btn.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg>';
+    btn.title="Perbarui";
     btn.setAttribute("aria-label","Perbarui status booking dan pengerjaan");
     btn.addEventListener("click",function(){refresh(true);});
     bar.appendChild(label);bar.appendChild(btn);

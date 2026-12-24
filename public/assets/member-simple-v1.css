@@ -647,3 +647,21 @@ html body #page #serviceGrid .service-tile-body>.consult{flex:1 0 auto;line-heig
 @media(max-width:360px){
  html body #page #serviceGrid .service-tile-body>h4{min-height:0}
 }
+
+/* Member home controls — no persistent active-push banner; quiet sync icon. */
+html body #mainScreen #spgPushControls[hidden]{display:none!important}
+html body #mainScreen #spgPushControls{padding:5px 14px!important;gap:8px!important;background:transparent!important}
+html body #mainScreen #spgPushToggle{min-height:44px!important;background:#fff!important;color:#9b1728!important;border:1px solid #e4ddd3!important;border-radius:12px!important}
+html body #mainScreen #spgPushStatus{color:#706963!important}
+html body #mainScreen #spgPushControls.spg-push-account{padding:8px 0!important;flex-wrap:wrap!important}
+html body #mainScreen #spgPushControls.spg-push-account #spgPushToggle{width:100%;text-align:center}
+html body #mainScreen #spgWorkSyncBar{min-height:44px!important;padding:0 14px!important;gap:6px!important;background:transparent!important;border-bottom:0!important;color:#706963!important}
+html body #mainScreen #spgWorkSyncBar[data-sync-state="error"]{color:#a81529!important}
+html body #mainScreen #spgWorkSyncBar[data-sync-state="warning"]{color:#946522!important}
+html body #mainScreen #spgWorkSyncRefresh{display:grid!important;place-items:center;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;background:#fff!important;color:#302c28!important;border:1px solid #e4ddd3!important;border-radius:12px!important;flex:none}
+html body #mainScreen #spgWorkSyncRefresh:disabled svg{opacity:.55}
+html body #page #spgUxActions{margin:12px 0 0!important}
+@media(min-width:700px){
+ html body #page:has(>.home-first)>#spgUxActions{grid-column:1/-1;margin:0!important}
+ html body #page:has(>.home-first)>.section:has(>.service-home-title)>.section-title,html body #page:has(>.home-first)>.home-first>.section-title{margin-top:0!important;min-height:44px;align-items:center}
+}

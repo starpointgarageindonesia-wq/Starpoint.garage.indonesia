@@ -15,7 +15,7 @@ async function setup(page,{installed=true,pushSupported=true}={}){
     window.localStorage.setItem("spg_member_session",JSON.stringify({access_token:jwt}));
   });
   await page.setContent('<!doctype html><html><body>'+
-    '<section id="mainScreen" class="screen main"><header class="topbar">Starpoint Garage Member</header></section>'+
+    '<section id="mainScreen" class="screen main"><header class="topbar">Starpoint Garage Member</header><main id="page"></main></section>'+
     '</body></html>',{waitUntil:"domcontentloaded"});
   await page.evaluate(({installed,pushSupported})=>{
     window.__spgPushTest={permissionRequests:0,subscribed:false,testCalls:0};
@@ -76,14 +76,15 @@ test("Push activation is opt-in: no permission request until an actual click",as
   expect(await page.evaluate(()=>window.__spgPushTest.permissionRequests)).toBe(0);
   expect(calls).not.toContain("subscribe");
   await page.locator("#spgPushToggle").click();
-  await expect(page.locator("#spgPushToggle")).toContainText("Nonaktifkan");
+  await expect(page.locator("#spgPushControls")).toBeHidden();
   expect(await page.evaluate(()=>window.__spgPushTest.permissionRequests)).toBe(1);
   expect(calls).toContain("config");
   expect(calls).toContain("subscribe");
-  await expect(page.locator("#spgPushTest")).toBeVisible();
-  await page.locator("#spgPushTest").click();
-  await expect(page.locator("#spgPushStatus")).toContainText("dijadwalkan");
-  expect(calls).toContain("test");
+  await expect(page.locator("#spgPushTest")).toHaveCount(0);
+  expect(calls).not.toContain("test");
+  await page.locator("#page").evaluate(el=>el.innerHTML='<div class="account-actions"></div>');
+  await expect(page.locator("#page #spgPushToggle")).toBeVisible();
+  await expect(page.locator("#spgPushToggle")).toContainText("Nonaktifkan");
   await page.locator("#spgPushToggle").click();
   await expect(page.locator("#spgPushToggle")).toContainText("Aktifkan");
   expect(calls).toContain("unsubscribe");
@@ -93,7 +94,7 @@ test("Push activation is opt-in: no permission request until an actual click",as
 test("Push binding is isolated: changing Member account unsubscribes previous user's device",async({page})=>{
   const calls=await setup(page);
   await page.locator("#spgPushToggle").click();
-  await expect(page.locator("#spgPushToggle")).toContainText("Nonaktifkan");
+  await expect(page.locator("#spgPushControls")).toBeHidden();
   const original=await page.evaluate(()=>localStorage.getItem("spg_push_bound_account_member"));
   expect(original).toBe("11111111-1111-4111-8111-111111111111");
   await page.evaluate(()=>{

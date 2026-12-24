@@ -51,7 +51,16 @@
       section.innerHTML=
         '<button type="button" data-spg-ux-go="booking">Buat Booking<span>Garage atau Home Service</span></button>'+
         '<button type="button" data-spg-ux-go="history">Riwayat Pekerjaan<span>Pantau progres dan pembayaran</span></button>';
-      page.insertBefore(section,page.firstChild);
+      var services=page.querySelector(".service-home-title");
+      var serviceSection=services&&services.closest(".section");
+      if(serviceSection)serviceSection.insertAdjacentElement("afterend",section);
+      else page.appendChild(section);
+    }
+    var actions=page.querySelector("#spgUxActions");
+    if(actions && current==="home"){
+      var title=page.querySelector(".service-home-title");
+      var popular=title&&title.closest(".section");
+      if(popular && popular.nextElementSibling!==actions)popular.insertAdjacentElement("afterend",actions);
     }
   }
   function enhanceLabels(){

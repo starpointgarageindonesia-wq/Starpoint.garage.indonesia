@@ -15,6 +15,24 @@
   var BUSY=false,scheduled=false;
   var BINDING_KEY="spg_push_bound_account_"+ROLE;
   var lastToken="";
+  var memberPushActive=null;
+  function memberAccountPage(){
+    try{if(typeof state!=="undefined" && state)return state.page==="account";}catch(_){}
+    return !!document.querySelector("#page .account-actions");
+  }
+  function placeMemberControls(){
+    if(ROLE!=="member")return;
+    var bar=document.getElementById("spgPushControls"),main=document.getElementById("mainScreen");
+    if(!bar||!main)return;
+    var account=memberAccountPage(),page=document.getElementById("page"),header=main.querySelector("header.topbar");
+    var destination=account&&page?(page.querySelector(".account-actions")||page):null;
+    if(destination){if(bar.parentNode!==destination)destination.appendChild(bar);}
+    else if(header && (bar.parentNode!==header.parentNode || header.nextElementSibling!==bar))header.insertAdjacentElement("afterend",bar);
+    var visible=memberPushActive!==null && (account || !memberPushActive);
+    if(bar.hidden===visible)bar.hidden=!visible;
+    bar.style.display=visible?"flex":"none";
+    bar.classList.toggle("spg-push-account",!!destination);
+  }
   function token(){
     try{
       var s=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");
@@ -99,13 +117,19 @@
         sub=null;
         status("Langganan akun sebelumnya dinonaktifkan; aktifkan ulang untuk akun ini.");
       }
-      btn.textContent=buttonText(!!sub);
-      if(testButton)testButton.hidden=!sub;
+      if(btn.textContent!==buttonText(!!sub))btn.textContent=buttonText(!!sub);
+      if(ROLE==="member"){
+        memberPushActive=!!sub;
+        if(sub)status("");
+        placeMemberControls();
+      }else if(testButton)testButton.hidden=!sub;
       // No persistent info banner. Permission/result feedback appears only
       // after the user interacts with the controls.
       if(!sub && Notification.permission==="denied")
         status("Izin notifikasi diblokir. Ubah di pengaturan perangkat.",true);
-    }catch(_){status("Status notifikasi belum dapat diperiksa.",true);}
+    }catch(_){status("Status notifikasi belum dapat diperiksa.",true);
+      if(ROLE==="member"){memberPushActive=null;placeMemberControls();}
+    }
   }
   async function enable(permissionAttempt){
     var t=token();
@@ -136,7 +160,8 @@
       await sub.unsubscribe().catch(function(){});
       throw e;
     }
-    status("Notifikasi aktif. Browser akan menerima pemberitahuan booking dan pembayaran.");
+    if(ROLE==="member")status("");
+    else status("Notifikasi aktif. Browser akan menerima pemberitahuan booking dan pembayaran.");
   }
   async function disable(capturedToken){
     try{
@@ -219,15 +244,18 @@
       // The same authenticated site gets a button only in its installed PWA.
       var previous=document.getElementById("spgPushControls");
       if(previous)previous.remove();
+      if(ROLE==="member")memberPushActive=null;
       return;
     }
     if(document.getElementById("spgPushControls")){
       // Only refresh when the account/session changes; avoids mutation-observer loops.
-      if(sessionChanged)syncState();
+      if(sessionChanged){if(ROLE==="member")memberPushActive=null;syncState();}
+      if(ROLE==="member")placeMemberControls();
       return;
     }
     var bar=document.createElement("div");
     bar.id="spgPushControls";
+    if(ROLE==="member")bar.hidden=true;
     bar.style.cssText="display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px;padding:4px 12px;background:transparent;color:#bfc0c3;border:0;font:500 11px/1.35 system-ui,sans-serif;";
     var message=document.createElement("span");
     message.id="spgPushStatus";message.setAttribute("role","status");
@@ -242,8 +270,10 @@
     test.hidden=true;
     test.style.cssText="min-height:39px;padding:8px 10px;background:#222124;color:#f8e7c0;border:1px solid #69605a;border-radius:10px;font:650 11px system-ui,sans-serif;cursor:pointer;touch-action:manipulation;";
     test.addEventListener("click",sendTest);
-    bar.appendChild(message);bar.appendChild(test);bar.appendChild(btn);
+    bar.appendChild(message);if(ROLE!=="member")bar.appendChild(test);bar.appendChild(btn);
+    if(ROLE==="member")bar.style.display="none";
     header.insertAdjacentElement("afterend",bar);
+    if(ROLE==="member")placeMemberControls();
     syncState();
   }
   function schedule(){
@@ -267,7 +297,7 @@
         schedule();
       }
     });
-    window.addEventListener("focus",schedule);
+    window.addEventListener("focus",function(){schedule();if(ROLE==="member" && !BUSY)syncState();});
   }
   window.SPGWebPush=Object.freeze({role:ROLE,supported:supported,needsHomeScreen:needsHomeScreen,enable:enable,disable:disable,syncState:syncState});
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
