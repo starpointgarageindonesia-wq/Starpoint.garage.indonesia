@@ -202,6 +202,7 @@ export default {
       if (/<\/body>/i.test(result)) result = result.replace(/<\/body>/i, injection + pushScripts + '</body>');
       else if (/<\/html>/i.test(result)) result = result.replace(/<\/html>/i, injection + pushScripts + '</html>');
       else result += injection + pushScripts;
+      result=result.replace(/<\/head>/i,'<style>#spgPushControls,#spgPushToggle,#spgPushTest,#spgPushStatus{display:none!important}</style></head>');
       const manifestTag='<link rel="manifest" href="/spg-staff.webmanifest">';
       if(/<\/head>/i.test(result))result=result.replace(/<\/head>/i,manifestTag+'</head>');
       else result=manifestTag+result;
