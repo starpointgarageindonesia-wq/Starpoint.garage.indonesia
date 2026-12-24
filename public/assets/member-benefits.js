@@ -182,7 +182,7 @@
       card.appendChild(header);
       card.appendChild(make("h4","spg-voucher-description",voucherDescription(v)));
       var date=v.expires_at?new Date(v.expires_at).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Jakarta"}):"";
-      card.appendChild(make("p","spg-voucher-terms","Khusus booking baru"+(date?" · Berlaku hingga "+date:"")));
+      if(date)card.appendChild(make("p","spg-voucher-terms","Berlaku hingga "+date));
       if(active){
         var button=make("button","btn btn-primary btn-block","Gunakan Voucher");
         button.type="button";button.setAttribute("data-spg-new-voucher-booking",String(v.id));
