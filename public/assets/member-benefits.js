@@ -4,6 +4,8 @@
  */
 (function () {
   "use strict";
+  if(window.__spgBenefitsBookingOnly)return;
+  window.__spgBenefitsBookingOnly=true;
 
   function parsePoints(input, limit) {
     var raw = String(input == null ? "" : input).trim();
@@ -144,42 +146,73 @@
     if (typeof window.showToast === "function") window.showToast(decision.reason);
   }
 
+  function voucherLabel(v){
+    if(v.voucher_type==="percent")return String(Number(v.discount_percent)||0)+"%";
+    if(v.voucher_type==="free_ala_carte")return "Free";
+    return "Rp"+Number(v.amount||0).toLocaleString("id-ID");
+  }
+  function voucherDescription(v){
+    var codes=Array.isArray(v.allowed_service_codes)?v.allowed_service_codes:[];
+    if(codes.includes("SIGNATURE_WASH")&&codes.includes("PAINT_CORRECTION"))return "Wash & Polish";
+    if(codes.includes("DEEP_DETAILING")&&codes.includes("ALL_IN_ALA_CARTE"))return "Engine Detailing & All-in Package";
+    if(v.voucher_type==="percent"&&/referral|ajak teman/i.test(v.title||""))return "Ajak Teman · Semua layanan";
+    if(v.voucher_type==="free_ala_carte")return "Gratis tambahan Ala Carte";
+    return v.title||"Diskon layanan Starpoint";
+  }
   function addRewardButtons() {
-    var page = document.getElementById("page");
-    if (!page) return;
-    var items = page.querySelectorAll("[data-use-voucher]");
-    for (var i=0; i<items.length; i++) {
-      var base = items[i];
-      var id = base.getAttribute("data-use-voucher");
-      var v = findVoucher(id);
-      if (!v) continue;
-      var expired = v.expires_at && Number.isFinite(Date.parse(v.expires_at)) &&
-        Date.parse(v.expires_at) <= Date.now();
-      if (expired) {
-        if (base.getAttribute("data-spg-expired") !== "yes") {
-          base.disabled=true;
-          base.textContent="Voucher Kedaluwarsa";
-          base.setAttribute("data-spg-expired","yes");
-        }
-        continue;
+    var page=document.getElementById("page");
+    if(!page||typeof state==="undefined"||state.page!=="reward"||state.rewardTab!=="voucher")return;
+    var list=Array.from(page.children).find(function(el){return el.classList.contains("list");});
+    if(!list)return;
+    var vouchers=Array.isArray(state.vouchers)?state.vouchers:[];
+    var fingerprint=JSON.stringify(vouchers.map(function(v){return [v.id,v.status,v.expires_at,v.reserved_booking_id,v.title,v.discount_percent,v.amount,v.allowed_service_codes];}));
+    if(list.getAttribute("data-spg-voucher-layout")===fingerprint)return;
+    list.setAttribute("data-spg-voucher-layout",fingerprint);
+    list.classList.add("spg-voucher-list");
+    list.replaceChildren();
+    function make(tag,cls,value){var el=document.createElement(tag);if(cls)el.className=cls;if(value!=null)el.textContent=value;return el;}
+    if(!vouchers.length){list.appendChild(make("div","card empty","Belum ada voucher."));return;}
+    vouchers.forEach(function(v){
+      var expired=v.status==="expired"||(v.expires_at&&Date.parse(v.expires_at)<=Date.now());
+      var active=v.status==="active"&&!expired&&!v.reserved_booking_id;
+      var card=make("article","card spg-voucher-card");
+      var header=make("div","spg-voucher-header");
+      header.appendChild(make("strong","spg-voucher-amount",voucherLabel(v)));
+      header.appendChild(make("span","spg-voucher-state",v.status==="used"?"Terpakai":expired?"Kedaluwarsa":v.reserved_booking_id?"Dicadangkan":active?"Aktif":"Tidak aktif"));
+      card.appendChild(header);
+      card.appendChild(make("h4","spg-voucher-description",voucherDescription(v)));
+      var date=v.expires_at?new Date(v.expires_at).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Jakarta"}):"";
+      card.appendChild(make("p","spg-voucher-terms","Khusus booking baru"+(date?" · Berlaku hingga "+date:"")));
+      if(active){
+        var button=make("button","btn btn-primary btn-block","Gunakan Voucher");
+        button.type="button";button.setAttribute("data-spg-new-voucher-booking",String(v.id));
+        card.appendChild(button);
       }
-      if (v.status !== "active" || v.reserved_booking_id) continue;
-      if (base.parentNode && base.parentNode.querySelector('[data-spg-booking-voucher="'+id+'"]')) continue;
-      var useForBooking = document.createElement("button");
-      useForBooking.type="button";
-      useForBooking.className="btn btn-dark btn-block";
-      useForBooking.style.marginTop="9px";
-      useForBooking.setAttribute("data-spg-booking-voucher",id);
-      useForBooking.textContent="Pakai untuk Booking Baru";
-      base.insertAdjacentElement("afterend",useForBooking);
-    }
+      list.appendChild(card);
+    });
+  }
+  function bookingOnlyPayment(){
+    if(typeof window.openJobPaymentCore!=="function")return;
+    function direct(id,amount){return window.openJobPaymentCore(id,amount);}
+    window.openJobPayment=direct;
+    window.openCheckoutVoucher=direct;
+    window.checkoutActiveVouchers=function(){return [];};
+  }
+  function simplifyBookingOptions(){
+    var select=document.getElementById("bkVoucher");
+    if(!select)return;
+    Array.from(select.options).forEach(function(option){
+      var v=findVoucher(option.value);
+      if(v){var label=voucherLabel(v)+" · "+voucherDescription(v);if(option.textContent!==label)option.textContent=label;}
+    });
   }
 
   function openBookingWithVoucher(event) {
-    var button=event.target && event.target.closest && event.target.closest("[data-spg-booking-voucher]");
+    var button=event.target && event.target.closest && event.target.closest("[data-spg-new-voucher-booking],[data-use-voucher],[data-spg-booking-voucher]");
     if(!button)return;
     event.preventDefault();
-    var id=button.getAttribute("data-spg-booking-voucher");
+    event.stopImmediatePropagation();
+    var id=button.getAttribute("data-spg-new-voucher-booking")||button.getAttribute("data-use-voucher")||button.getAttribute("data-spg-booking-voucher");
     var v=findVoucher(id);
     if(!v || v.status!=="active" || v.reserved_booking_id ||
       (v.expires_at && Number.isFinite(Date.parse(v.expires_at)) && Date.parse(v.expires_at)<=Date.now())) {
@@ -187,7 +220,10 @@
       return;
     }
     if(typeof openBooking!=="function")return;
-    openBooking();
+    var services=typeof state!=="undefined"&&Array.isArray(state.catalog)?state.catalog:[];
+    var allowed=Array.isArray(v.allowed_service_codes)?v.allowed_service_codes:[];
+    var eligible=allowed.length?services.find(function(x){return allowed.includes(x.code)&&x.booking_enabled&&!x.price_via_whatsapp;}):null;
+    openBooking(eligible?eligible.id:"");
     var select=document.getElementById("bkVoucher"),pts=document.getElementById("bkPoints");
     if(!select || !Array.from(select.options).some(function(o){return o.value===id;})) {
       if(typeof window.showToast==="function")window.showToast("Voucher tidak dapat dipakai saat ini.");
@@ -209,7 +245,7 @@
     document.addEventListener("click",openBookingWithVoucher,true);
     var root=document.getElementById("mainScreen")||document.body;
     var queued=false;
-    function renderEnhancements(){queued=false;mountBooking();addRewardButtons();}
+    function renderEnhancements(){queued=false;mountBooking();simplifyBookingOptions();addRewardButtons();}
     if(root && typeof MutationObserver!=="undefined") {
       var observer=new MutationObserver(function(){
         if(queued)return;queued=true;
@@ -217,6 +253,9 @@
       });
       observer.observe(root,{childList:true,subtree:true});
     }
+    var sheet=document.getElementById("sheetRoot");
+    if(sheet&&typeof MutationObserver!=="undefined"&&(!root||!root.contains(sheet)))new MutationObserver(function(){if(queued)return;queued=true;Promise.resolve().then(renderEnhancements);}).observe(sheet,{childList:true,subtree:true});
+    bookingOnlyPayment();
     renderEnhancements();
   }
 

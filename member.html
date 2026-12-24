@@ -64,6 +64,12 @@ a{color:#946522}
     'html:not(.spg-native) body #mainScreen .topbar::before{height:env(safe-area-inset-top,0px)!important}' +
     'html:not(.spg-native) body #mainScreen{padding-top:calc(100px + env(safe-area-inset-top,0px))!important}' +
     '</style>';
+  // Always strip legacy sync chrome, including inline UI supplied by older Edge versions.
+  var syncGuard = "<style id=\"spg-hide-legacy-sync-v2\">html body #mainScreen #spgWorkSyncBar#spgWorkSyncBar,html body #spgWorkSyncBar#spgWorkSyncBar,html body #spgWorkSyncRefresh#spgWorkSyncRefresh,html body #spgWorkSyncText#spgWorkSyncText{display:none!important;visibility:hidden!important;margin:0!important;padding:0!important;height:0!important;min-height:0!important}</style><script id=\"spg-remove-legacy-sync-v2\">(function(){function clean(){var el=document.getElementById(\"spgWorkSyncBar\");if(el)el.remove();}if(typeof MutationObserver!==\"undefined\")new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true});if(document.readyState===\"loading\")document.addEventListener(\"DOMContentLoaded\",clean,{once:true});else clean();window.addEventListener(\"pageshow\",clean);})();<\/script>";
+  function stripLegacySync(page) {
+    if(!page.includes('spg-hide-legacy-sync-v2'))page=page.replace(/<head(?:\s[^>]*)?>/i,function(tag){return tag+syncGuard;});
+    return page.replace(/((?:src|href)=["']\/assets\/(?:member-work-sync\.js|member-simple-v1\.css|member-benefits\.js))(?:\?[^"'\s]*)?(["'])/gi,"$1?v=20261224-sync-off-v2$2");
+  }
   function prepare(page) {
     if (typeof page !== "string" || page.length < 10000 || page.length > 5000000 ||
         !/^\s*<!doctype html[\s>]/i.test(page) ||
@@ -116,10 +122,10 @@ a{color:#946522}
       ['member-simple-v1.js', simple],
       ['spg-push-client-v5.js', push]
     ].map(function(entry){
-      return page.includes('src="/assets/' + entry[0] + '"') ? '' : entry[1];
+      return page.includes('src="/assets/' + entry[0] + '"') || page.includes('src="/assets/' + entry[0] + '?') ? '' : entry[1];
     }).join('');
     page = page.replace(/<\/body>/i, additions + routing + '</body>');
-    return page;
+    return stripLegacySync(page);
   }
   // Cireng Indi-inspired recovery: cache ONLY verified live UI (no account/session data).
   // This is an explicit recovery choice, never a silent substitution for current UI.
@@ -194,7 +200,7 @@ a{color:#946522}
       cached=cached.replace(/<\/body>/i,
         '<scr' + 'ipt src="/assets/spg-push-client-v5.js" data-spg-web-push="v1"></scr' + 'ipt></body>');
     document.open();
-    document.write(cached);
+    document.write(stripLegacySync(cached));
     document.close();
   }
   var originalFallback = document.getElementById("manualFallback");

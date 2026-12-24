@@ -694,3 +694,14 @@ html body #page #spgAccountHistory small{display:block;font-size:12px;font-weigh
 
 /* Cached legacy sync controls must never occupy screen space. */
 html body #mainScreen #spgWorkSyncBar{display:none!important}
+
+/* Booking-only voucher cards — large discount, concise copy, no voucher code. */
+html body #page .spg-voucher-list{display:grid!important;grid-template-columns:minmax(0,1fr);gap:12px!important;align-items:stretch}
+html body #page .spg-voucher-card{display:flex!important;flex-direction:column;gap:6px!important;padding:18px!important;border:1px solid #e4ddd3!important;border-radius:16px!important;background:#fff!important;min-width:0}
+html body #page .spg-voucher-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+html body #page .spg-voucher-amount{font-size:clamp(32px,7vw,44px)!important;font-weight:800!important;letter-spacing:-.045em;line-height:1.05!important;color:#bd1830!important}
+html body #page .spg-voucher-state{font-size:11px;color:#706963;background:#f8f6f2;border-radius:8px;padding:5px 8px;white-space:nowrap}
+html body #page .spg-voucher-description{font-size:14px!important;line-height:1.4!important;font-weight:650!important;margin:3px 0 0!important;letter-spacing:0}
+html body #page .spg-voucher-terms{font-size:12px!important;line-height:1.5;color:#706963!important;margin:0 0 7px!important}
+html body #page .spg-voucher-card button{margin-top:auto;min-height:44px!important}
+@media(min-width:700px){html body #page .spg-voucher-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px!important}}

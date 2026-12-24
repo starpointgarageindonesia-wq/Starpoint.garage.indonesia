@@ -99,7 +99,7 @@ async function run() {
     'Status refresh must use existing protected Supabase RPCs and preserve open sheets.');
   const benefitScript = await read('public/assets/member-benefits.js');
   ensure(benefitScript.includes('validateBenefits') &&
-         benefitScript.includes('Pakai untuk Booking Baru') &&
+         benefitScript.includes('Gunakan Voucher') &&
          benefitScript.includes('blockInvalidBooking'),
     'Member voucher/point validation and booking shortcut are missing.');
   const homeScript = await read('public/assets/member-home-service.js');
@@ -192,7 +192,7 @@ async function run() {
   ensure(rendered.includes('spg-website-member-deeplink'), 'Registration deep-link injection failed.');
   ensure(rendered.includes('src="/assets/member-home-service.js"'),
     'Live Member did not load Home Service booking controls.');
-  ensure(rendered.includes('src="/assets/member-benefits.js"'),
+  ensure(rendered.includes('src="/assets/member-benefits.js?v=20261224-sync-off-v2"'),
     'Live Member did not load voucher/point protection.');
   ensure(rendered.includes('src="/assets/member-work-sync.js?v=20261224-sync-off-v2"') && rendered.includes('spg-hide-legacy-sync-v2'),
     'Live Member did not load status synchronization.');

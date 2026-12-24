@@ -963,13 +963,7 @@ if(used)return [];
 const now=Date.now();
 return (state.vouchers||[]).filter(v=>v.status==='active'&&!v.reserved_booking_id&&(!v.expires_at||new Date(v.expires_at).getTime()>now));
 }
-function openJobPayment(id,amount){
-const item=(state.history||[]).find(x=>String(x.id)===String(id))||(String(state.home?.active_job?.id||'')===String(id)?state.home.active_job:null);
-if(!item){showToast('Transaksi belum ditemukan. Muat ulang lalu coba lagi.');return;}
-const pending=Number(item.pending_payment||0);
-const vouchers=(Number(item.amount_paid||0)===0&&pending===0)?checkoutActiveVouchers(id):[];
-openCheckoutVoucher(id,amount,vouchers);
-}
+function openJobPayment(id,amount){openJobPaymentCore(id,amount);}
 function openCheckoutVoucher(id,amount,vouchers=[],preferredVoucherId=''){
 const item=(state.history||[]).find(x=>String(x.id)===String(id))||(String(state.home?.active_job?.id||'')===String(id)?state.home.active_job:null);
 if(!item){showToast('Tagihan tidak ditemukan');return;}
@@ -1070,5 +1064,5 @@ if(state.session?.access_token){
     document.body.appendChild(note);
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",show,{once:true});else show();
-})();</script><script src="/assets/member-home-service.js" data-spg-home-service="v1"></script><script src="/assets/member-benefits.js" data-spg-benefits="v1"></script><script src="/assets/member-work-sync.js?v=20261224-sync-off-v2" data-spg-work-sync="v1"></script><script src="/assets/member-security.js" data-spg-security="v1"></script><script src="/assets/member-ux.js" data-spg-ux="v1"></script><script src="/assets/spg-push-client-v5.js" data-spg-web-push="v1"></script><script src="/assets/member-simple-v1.js" data-spg-simple-ui="v1"></script></body>
+})();</script><script src="/assets/member-home-service.js" data-spg-home-service="v1"></script><script src="/assets/member-benefits.js?v=20261224-sync-off-v2" data-spg-benefits="v1"></script><script src="/assets/member-work-sync.js?v=20261224-sync-off-v2" data-spg-work-sync="v1"></script><script src="/assets/member-security.js" data-spg-security="v1"></script><script src="/assets/member-ux.js" data-spg-ux="v1"></script><script src="/assets/spg-push-client-v5.js" data-spg-web-push="v1"></script><script src="/assets/member-simple-v1.js" data-spg-simple-ui="v1"></script></body>
 </html>
