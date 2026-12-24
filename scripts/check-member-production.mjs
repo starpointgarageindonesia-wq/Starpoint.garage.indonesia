@@ -57,6 +57,9 @@ console.log("DEPLOYED MEMBER LOADER",{
   versionedPushOnPublic:portal.body.includes("spg-push-client-v5.js"),
   versionedPushOnRepo:portalSource.includes("spg-push-client-v5.js")
 });
+assert.ok(portal.body.includes("spg-hide-legacy-sync-v2") &&
+  portal.body.includes("20261224-sync-off-v2"),
+  "Live Member loader is stale: legacy sync panel can reappear.");
 assert.ok(portal.body.includes("spg-push-client-v5.js"),
   "Live Member loader still references the old Web Push script; Cloudflare main deploy is stale.");
 assert.ok(portal.body.includes("member-simple-v1.css") && portal.body.includes("member-simple-v1.js"),
@@ -88,6 +91,7 @@ const manifestJson=JSON.parse(manifest.body);
 assert.equal(manifestJson.display,"standalone",
   "iOS/iPadOS needs an installable Home Screen web app for Web Push.");
 const backup=(await fetchPublic("/member-backup.html")).body;
+assert.ok(backup.includes("spg-hide-legacy-sync-v2"), "Fallback Member still lacks the legacy sync removal guard.");
 assert.ok(backup.includes('spg-ui-source" content="fallback-snapshot"') &&
           backup.includes("member-ux.js"),
   "Fallback page is missing version labeling or the Stage 6 improvements.");
