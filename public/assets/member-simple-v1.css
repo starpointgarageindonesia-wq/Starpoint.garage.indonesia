@@ -527,3 +527,92 @@ html body .spg-ux-skeleton>div{background:linear-gradient(100deg,#eee9e2 22%,#ff
 html body #mainScreen>.nav button,html body #mainScreen>.nav button i{color:#706963!important}
 html body #mainScreen>.nav button.active,html body #mainScreen>.nav button.active i,html body #mainScreen>.nav button[aria-current="page"],html body #mainScreen>.nav button[aria-current="page"] i{color:#bd1830!important}
 html body .toast{background:#302c28!important;color:#fff!important}
+
+/* Starpoint Responsive Light Luxury v3 — phone / iPad portrait / landscape.
+   Layout only. Never change booking, reward, payment or auth behavior. */
+:root{--spg-layout-max:1120px;--spg-header-h:72px;--spg-nav-h:66px}
+html body .app{width:100%!important;max-width:var(--spg-layout-max)!important;margin-inline:auto}
+html body #mainScreen.screen.main{padding-top:calc(var(--spg-header-h) + env(safe-area-inset-top,0px))!important;padding-bottom:calc(var(--spg-nav-h) + env(safe-area-inset-bottom,0px) + 12px)!important}
+html body #mainScreen.screen.main>.topbar{width:min(100%,var(--spg-layout-max))!important;top:env(safe-area-inset-top,0px)!important;min-height:var(--spg-header-h)!important;height:var(--spg-header-h)!important;padding:8px 16px!important;gap:10px}
+html body #mainScreen.screen.main>.topbar::before{height:env(safe-area-inset-top,0px)!important}
+html body #mainScreen.screen.main>.nav{width:min(100%,var(--spg-layout-max))!important;height:calc(var(--spg-nav-h) + env(safe-area-inset-bottom,0px))!important;min-height:0!important;padding:4px 7px calc(4px + env(safe-area-inset-bottom,0px))!important;border-radius:0!important;align-items:center!important}
+html body #mainScreen.screen.main>.nav button{height:54px!important;min-height:48px!important;min-width:0!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px 0!important;font-size:11px!important;white-space:nowrap}
+html body #mainScreen.screen.main>.nav button i{height:23px!important;margin:0!important}
+html body #mainScreen .content{width:100%;min-width:0;padding:14px 14px 20px!important}
+html body #mainScreen .top-actions{flex-shrink:0}
+html body #mainScreen .member-head{min-width:0}
+html body #mainScreen .member-head strong,html body #mainScreen .member-head span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+html body #mainScreen :is(.bell,.profile-btn){width:44px!important;height:44px!important;flex-shrink:0}
+html body #page>.section{min-width:0;margin-top:16px!important}
+html body #page>.section:first-child{margin-top:0!important}
+html body #page .section-title{gap:8px;align-items:center;min-width:0}
+html body #page .section-title h3{min-width:0;overflow-wrap:anywhere}
+html body #page .section-title button{min-height:44px;flex-shrink:0}
+html body #page .headline>div{min-width:0}
+html body #page .headline{gap:8px;flex-wrap:wrap}
+html body #page .headline p{line-height:1.45}
+html body #page .spg-ux-actions{margin:0 0 12px!important;gap:10px!important}
+html body #page .spg-ux-actions button{min-height:58px!important;text-align:left!important;line-height:1.25}
+html body #page .spg-ux-actions button span{display:block!important;font-size:11px!important;font-weight:500;line-height:1.35;margin-top:4px;opacity:1;color:inherit}
+html body #page .service-strip{grid-auto-columns:calc((100% - 10px)/2)!important;gap:10px!important;min-width:0;align-items:stretch}
+html body #page .service-mini{min-width:0;display:flex;flex-direction:column;height:100%}
+html body #page .service-mini img{width:100%;height:auto!important;aspect-ratio:16/10;object-fit:cover}
+html body #page .service-mini-body{flex:1;min-width:0}
+html body #page .services-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch!important}
+html body #page .service-tile{min-width:0;display:flex;flex-direction:column;height:100%}
+html body #page .service-tile img{width:100%;height:auto!important;aspect-ratio:16/10;object-fit:cover}
+html body #page .service-tile-body{display:flex;flex-direction:column;flex:1;min-width:0}
+html body #page .service-tile .book-mini{margin-top:auto;min-height:44px}
+html body #page .service-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html body #page :is(.service-tabs,.reward-tabs) button{min-height:44px;min-width:0;font-size:12px;overflow-wrap:anywhere}
+html body #page .service-search{width:100%;min-height:48px;font-size:16px!important}
+html body #page :is(.row,.price-line,.quote-row,.quote-total){gap:8px;min-width:0}
+html body #page :is(.row,.price-line,.quote-row,.quote-total)>*{min-width:0;overflow-wrap:anywhere}
+html body #page .booking-actions{display:flex;flex-wrap:wrap;gap:8px}
+html body #page .booking-actions .btn{flex:1 1 130px;min-width:0;min-height:44px}
+html body #page .spg-promo-slide img{object-fit:contain!important}
+html body #page .promo-feature p{color:#fff!important}
+html body #page .promo-feature strong{color:#fff!important}
+html body #sheetRoot .sheet{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px)!important;scroll-padding-bottom:100px}
+html body #sheetRoot .sheet .sheet-head{z-index:6;position:sticky}
+html body #sheetRoot .sheet :is(input,select,textarea){font-size:16px!important;min-height:48px;max-width:100%}
+html body #sheetRoot .sheet textarea{min-height:88px}
+html body .toast{bottom:calc(var(--spg-nav-h) + env(safe-area-inset-bottom,0px) + 12px)!important}
+@media(max-width:360px){
+ html body #mainScreen .content{padding-inline:10px!important}
+ html body #page .services-grid{grid-template-columns:minmax(0,1fr)!important}
+ html body #page .spg-ux-actions button{padding:9px!important}
+ html body #page .service-tabs button{font-size:11px;padding-inline:3px!important}
+}
+@media(min-width:700px){
+ html body #mainScreen.screen.main>.topbar{padding-inline:26px!important}
+ html body #mainScreen .content{padding:22px 26px 28px!important}
+ html body #page .headline h2{font-size:28px!important}
+ html body #page .section-title h3{font-size:18px!important}
+ html body #page .card{padding:17px!important}
+ html body #page .spg-ux-actions button{min-height:66px!important;font-size:15px!important;padding:12px 16px!important}
+ html body #page .spg-ux-actions button span{font-size:12px!important}
+ html body #page:has(>.home-first){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+ html body #page:has(>.home-first)>*{grid-column:1/-1;min-width:0;margin:0!important}
+ html body #page:has(>.home-first)>.home-first{grid-column:1}
+ html body #page:has(>.home-first)>.section:has(>.service-home-title){grid-column:2}
+ html body #page .spg-home-activity .list:has(>:nth-child(2)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px!important}
+ html body #page .service-strip{grid-auto-columns:calc((100% - 10px)/2)!important}
+ html body #page .services-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+ html body #page .service-tile-body{padding:14px!important}
+ html body #page:has(>.history-page-head),html body #page:has(>button[data-act="newbooking"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+ html body #page:has(>.history-page-head)>*,html body #page:has(>button[data-act="newbooking"])>*{grid-column:1/-1;margin:0!important}
+ html body #page:has(>.history-page-head)>.section:has(~.section),html body #page:has(>button[data-act="newbooking"])>.section:has(~.section){grid-column:1}
+ html body #page:has(>.history-page-head)>.section~.section,html body #page:has(>button[data-act="newbooking"])>.section~.section{grid-column:2}
+ html body #page:has(>.qr-card),html body #page:has(>.profile-card){max-width:640px;margin-inline:auto}
+ html body #page:has(>.reward-tabs)>.list:has(>:nth-child(2)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px!important;align-items:start}
+ html body #sheetRoot .sheet-wrap{align-items:center!important;padding:20px!important}
+ html body #sheetRoot .sheet{width:min(680px,100%)!important;border-radius:20px!important;max-height:calc(100dvh - 40px)!important;padding:22px 24px!important}
+ html body #sheetRoot .sheet .sheet-head{top:-22px!important}
+}
+@media(min-width:1000px){
+ html body #mainScreen .content{padding-inline:30px!important}
+ html body #page:has(>.home-first){grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px}
+ html body #page .service-strip{grid-auto-columns:calc((100% - 20px)/3)!important}
+ html body #page .services-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
