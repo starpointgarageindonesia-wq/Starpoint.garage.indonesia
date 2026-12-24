@@ -616,3 +616,34 @@ html body .toast{bottom:calc(var(--spg-nav-h) + env(safe-area-inset-bottom,0px) 
  html body #page .service-strip{grid-auto-columns:calc((100% - 20px)/3)!important}
  html body #page .services-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 }
+
+/* Member catalog: aligned image, title, duration, price panel and booking rows.
+   Keep all names and prices visible; support Safari/iPadOS 16+ via subgrid. */
+html body #page #serviceGrid.services-grid{display:grid!important;align-items:stretch!important;grid-auto-flow:row!important;grid-auto-rows:auto!important}
+html body #page #serviceGrid>.service-tile{height:auto!important;min-height:0!important;min-width:0;align-self:stretch!important;box-sizing:border-box;overflow:hidden}
+html body #page #serviceGrid>.service-tile>img{display:block!important;width:100%!important;height:auto!important;aspect-ratio:16/10;object-fit:cover;margin:0!important}
+html body #page #serviceGrid .service-tile-body{display:flex;flex-direction:column;gap:0;min-width:0;box-sizing:border-box}
+html body #page #serviceGrid .service-tile-body>h4{margin:0 0 5px!important;line-height:1.3!important;min-height:2.6em;overflow-wrap:anywhere}
+html body #page #serviceGrid .service-tile-body>.duration{margin:0 0 8px!important;line-height:1.4!important;min-height:1.4em;overflow-wrap:anywhere}
+html body #page #serviceGrid .service-tile-body>.price-list{margin:0!important;align-content:start;flex:1 0 auto;gap:0!important;padding:6px 7px!important;min-width:0}
+html body #page #serviceGrid .price-line{display:grid!important;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:4px!important;min-height:27px;line-height:1.25!important;padding:5px 0!important;font-variant-numeric:tabular-nums}
+html body #page #serviceGrid .price-line>b{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;text-align:right;font-size:clamp(9px,2.55vw,12px)!important}
+html body #page #serviceGrid .price-line>span{overflow-wrap:normal!important;word-break:normal!important;font-size:clamp(9px,2.55vw,12px)!important}
+html body #page #serviceGrid .service-tile-body>.book-mini{width:100%;height:44px!important;min-height:44px!important;flex-shrink:0;margin:10px 0 0!important;align-self:end}
+html body #page #serviceGrid .service-tile-body>.consult{flex:1 0 auto;line-height:1.4}
+@supports (grid-template-rows:subgrid){
+ html body #page #serviceGrid>.service-tile{display:grid!important;grid-template-rows:subgrid;grid-row:span 5;row-gap:0;align-items:stretch}
+ html body #page #serviceGrid>.service-tile>img{grid-row:1;align-self:start}
+ html body #page #serviceGrid .service-tile-body{display:grid!important;grid-row:2 / span 4;grid-template-rows:subgrid;row-gap:0;align-items:stretch}
+ html body #page #serviceGrid .service-tile-body>h4{grid-row:1;min-height:0;align-self:start}
+ html body #page #serviceGrid .service-tile-body>.duration{grid-row:2;min-height:0;align-self:start}
+ html body #page #serviceGrid .service-tile-body>:is(.price-list,.consult){grid-row:3;align-self:stretch}
+ html body #page #serviceGrid .service-tile-body>.book-mini{grid-row:4;align-self:end}
+}
+@media(min-width:700px){
+ html body #page #serviceGrid .service-tile-body>.price-list{padding:8px 10px!important}
+ html body #page #serviceGrid .price-line{min-height:30px}
+}
+@media(max-width:360px){
+ html body #page #serviceGrid .service-tile-body>h4{min-height:0}
+}
