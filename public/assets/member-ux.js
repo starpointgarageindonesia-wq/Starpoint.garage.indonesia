@@ -49,8 +49,7 @@
       section.id="spgUxActions";section.className="spg-ux-actions";
       section.setAttribute("aria-label","Akses cepat Member");
       section.innerHTML=
-        '<button type="button" data-spg-ux-go="booking">Buat Booking<span>Garage atau Home Service</span></button>'+
-        '<button type="button" data-spg-ux-go="history">Riwayat Pekerjaan<span>Pantau progres dan pembayaran</span></button>';
+        '<button type="button" data-spg-ux-go="booking"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5h6m-3-3v6"/></svg><div class="spg-booking-copy"><strong>Booking</strong><span>Datang ke outlet atau pesan Home Service.</span></div><svg class="spg-booking-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>';
       var services=page.querySelector(".service-home-title");
       var serviceSection=services&&services.closest(".section");
       if(serviceSection)serviceSection.insertAdjacentElement("afterend",section);
@@ -58,9 +57,32 @@
     }
     var actions=page.querySelector("#spgUxActions");
     if(actions && current==="home"){
+      var oldHistory=actions.querySelector('[data-spg-ux-go="history"]');if(oldHistory)oldHistory.remove();
       var title=page.querySelector(".service-home-title");
       var popular=title&&title.closest(".section");
       if(popular && popular.nextElementSibling!==actions)popular.insertAdjacentElement("afterend",actions);
+    }
+    if(current==="services"){
+      var historyShortcut=page.querySelector('.services-head [data-pagego="history"]');
+      if(historyShortcut)historyShortcut.remove();
+    }
+    if(current==="account" && isSignedIn() && !page.querySelector("#spgAccountHistory")){
+      var history=document.createElement("button");history.type="button";history.id="spgAccountHistory";
+      history.className="btn btn-ghost btn-block spg-account-history";
+      history.setAttribute("data-spg-ux-go","history");
+      history.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7M3 12V6m0 6h6m3-5v5l3 2"/></svg><span><strong>Riwayat Layanan</strong><small>Booking dan pekerjaan sebelumnya</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+      var profile=page.querySelector(".profile-card");
+      var accountActions=page.querySelector(".account-actions");
+      if(profile)profile.insertAdjacentElement("afterend",history);
+      else if(accountActions)accountActions.insertAdjacentElement("beforebegin",history);
+      else page.appendChild(history);
+    }
+    if(current==="history"){
+      var back=page.querySelector(".history-page-head .service-history-btn");
+      if(back&&back.getAttribute("data-spg-ux-go")!=="account"){
+        back.removeAttribute("data-pagego");back.setAttribute("data-spg-ux-go","account");
+        back.textContent="← Akun";back.setAttribute("aria-label","Kembali ke Akun");
+      }
     }
   }
   function enhanceLabels(){

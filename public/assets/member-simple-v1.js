@@ -27,17 +27,22 @@
       else if(value==="Info Berita & Promosi")setText(title,"Promo");
       else if(value==="Apa yang Bisa Kami Lakukan?")setText(title,"Layanan Populer");
     });
-    var actions=document.querySelectorAll("#spgUxActions button");
-    if(actions[0]){
-      Array.from(actions[0].childNodes).forEach(function(n){
-        if(n.nodeType===3 && n.nodeValue.trim())n.nodeValue="Booking";
-      });
+    var booking=document.querySelector('#spgUxActions [data-spg-ux-go="booking"]');
+    if(booking){
+      setButtonLabel(booking,"Booking");
+      var desc=booking.querySelector("span");
+      setText(desc,"Datang ke outlet atau pesan Home Service.");
     }
-    if(actions[1]){
-      Array.from(actions[1].childNodes).forEach(function(n){
-        if(n.nodeType===3 && n.nodeValue.trim())n.nodeValue="Riwayat";
+    document.querySelectorAll('#sheetRoot .spg-hs-switch label').forEach(function(label){
+      Array.from(label.childNodes).forEach(function(n){
+        if(n.nodeType===3 && /Datang ke Garage/i.test(n.nodeValue))n.nodeValue=" Datang ke Outlet";
       });
-    }
+    });
+    document.querySelectorAll("#page .headline h2").forEach(function(heading){
+      if(heading.textContent.trim()==="Store")setText(heading,"Lokasi");
+    });
+    var bookingTitle=document.querySelector("#sheetRoot .sheet-head h3");
+    if(bookingTitle&&bookingTitle.textContent.trim()==="Buat Booking")setText(bookingTitle,"Booking Layanan");
   }
   function schedule(){
     if(queued)return;

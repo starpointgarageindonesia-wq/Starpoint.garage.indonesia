@@ -9,6 +9,8 @@ test("Simple Member UI is light luxury, compact and keeps core navigation",async
   await page.addScriptTag({path:resolve("public/assets/member-ux.js")});
   await page.addScriptTag({path:resolve("public/assets/member-simple-v1.js")});
   await expect(page.locator("#serviceSection + #spgUxActions")).toHaveCount(1);
+  await expect(page.locator('#spgUxActions [data-spg-ux-go="history"]')).toHaveCount(0);
+  await expect(page.locator('#spgUxActions [data-spg-ux-go="booking"] span')).toHaveText("Datang ke outlet atau pesan Home Service.");
   await expect(page.locator(".spg-home-activity .section-title h3")).toHaveText("Aktivitas");
   await expect(page.locator(".home-first .section-title h3")).toHaveText("Promo");
   await expect(page.locator("#serviceSection .section-title h3")).toHaveText("Layanan Populer");
@@ -28,4 +30,16 @@ test("Simple Member UI is light luxury, compact and keeps core navigation",async
   expect(styles.bodyBackground).toBe("rgb(248, 246, 242)");
   expect(styles.promoRatio).toBe("16 / 7");
   expect(styles.overflow).toBeLessThanOrEqual(0);
+});
+
+test("History shortcut lives in Account and returns to Account",async({page})=>{
+  await page.setContent('<section id="mainScreen"><header class="topbar"></header><main id="page"><div class="profile-card">Member</div><div class="account-actions"></div></main></section>');
+  await page.evaluate(()=>{window.state={session:{access_token:"synthetic"},page:"account"};window.render=()=>{document.getElementById("page").innerHTML=state.page==="history"?'<div class="history-page-head"><button class="service-history-btn" data-pagego="services">Layanan</button></div>':'<div class="profile-card">Member</div><div class="account-actions"></div>';};});
+  await page.addScriptTag({path:resolve("public/assets/member-ux.js")});
+  await expect(page.locator("#spgAccountHistory")).toHaveCount(1);
+  await page.locator("#spgAccountHistory").click();
+  await expect(page.locator(".history-page-head button")).toHaveText("← Akun");
+  await page.locator(".history-page-head button").click();
+  await expect(page.locator("#spgAccountHistory")).toBeVisible();
+  expect(await page.evaluate(()=>state.page)).toBe("account");
 });

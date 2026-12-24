@@ -96,7 +96,7 @@
     panel.innerHTML =
       '<h4>Lokasi Pengerjaan</h4>' +
       '<div class="spg-hs-switch" role="radiogroup" aria-label="Pilih lokasi pengerjaan">' +
-      '<label><input type="radio" name="spgVisitMode" value="garage" checked> Datang ke Garage</label>' +
+      '<label><input type="radio" name="spgVisitMode" value="garage" checked> Datang ke Outlet</label>' +
       '<label><input type="radio" name="spgVisitMode" value="home"> Home Service</label></div>' +
       '<div class="spg-hs-fields" id="spgHsFields" hidden>' +
       '<label for="spgHsAddress">Alamat lengkap Home Service *</label>' +
