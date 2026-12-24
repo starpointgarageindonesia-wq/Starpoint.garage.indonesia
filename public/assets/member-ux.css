@@ -90,5 +90,4 @@ button,.btn,a,[role="button"]{-webkit-tap-highlight-color:transparent}
   #spgPromoTrack{scroll-behavior:auto!important}
 }
 
-html body #mainScreen{background:radial-gradient(ellipse at 95% 0%,rgba(160,24,38,.20),transparent 38%),linear-gradient(155deg,#17171c 0%,#303038 44%,#19191f 100%)!important;min-height:100dvh;}
-html body #mainScreen>.content,html body #mainScreen #page{background:transparent!important;}
+html body #mainScreen{background:radial-gradient(ellipse at 95% 0%,rgba(190,42,55,.12),transparent 44%),linear-gradient(155deg,#e2e2e7 0%,#f8f8fa 48%,#e7e7eb 100%)!important;min-height:100dvh;color:#202027}html body #mainScreen>.content,html body #mainScreen #page{background:transparent!important;}
