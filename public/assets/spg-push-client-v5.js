@@ -273,7 +273,7 @@
     test.hidden=true;
     test.style.cssText="min-height:39px;padding:8px 10px;background:#222124;color:#f8e7c0;border:1px solid #69605a;border-radius:10px;font:650 11px system-ui,sans-serif;cursor:pointer;touch-action:manipulation;";
     test.addEventListener("click",sendTest);
-    bar.appendChild(message);if(ROLE!=="member")bar.appendChild(test);bar.appendChild(btn);
+    bar.appendChild(message);if(ROLE!=="member"&&ROLE!=="technician")bar.appendChild(test);bar.appendChild(btn);
     if(ROLE==="member")bar.style.display="none";
     header.insertAdjacentElement("afterend",bar);
     if(ROLE==="member")placeMemberControls();
@@ -306,3 +306,4 @@
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
   else start();
 })();
+;(function(){if(location.hostname!=="teknisi.starpointgarage.com")return;function clean(){var b=document.getElementById("spgPushControls");if(!b)return;var test=document.getElementById("spgPushTest");if(test)test.remove();var active=Array.from(b.querySelectorAll("button")).some(function(n){return /nonaktifkan notifikasi/i.test(n.textContent);});if(active){if(b.style.getPropertyValue("display")!=="none"||b.style.getPropertyPriority("display")!=="important")b.style.setProperty("display","none","important");}else if(b.style.getPropertyPriority("display")==="important")b.style.removeProperty("display");}function start(){clean();new MutationObserver(clean).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["style","hidden"]});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();})();
