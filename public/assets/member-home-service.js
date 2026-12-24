@@ -46,13 +46,14 @@
     if (mode !== "home" && mode !== "towing") return base || null;
     var addressText = String(address || "").trim().replace(/\s+/g, " ");
     var map = cleanMapLink(mapsLink);
-    if (addressText.length < 12 || addressText.length > 190) throw Error("Isi alamat lengkap Home Service (12–190 karakter).");
+    if (addressText.length < 12 || addressText.length > 190) throw Error("Isi alamat lengkap (12–190 karakter).");
     if (!map) throw Error("Masukkan tautan share lokasi Google Maps atau gunakan Lokasi HP.");
     var record = [
       START,
       "Jenis booking: " + (mode === "towing" ? "ANTAR JEMPUT (TOWING)" : "HOME SERVICE"),
       "Alamat: " + addressText,
       "Sharelok: " + map,
+      "Transportasi: ditagihkan terpisah",
       END
     ].join("\n");
     var finalNotes = base ? base + "\n\n" + record : record;
@@ -105,7 +106,7 @@
       '<label><input type="radio" name="spgVisitMode" value="garage" checked> Datang ke Outlet</label>' +
       '<label><input type="radio" name="spgVisitMode" value="home"> Home Service</label><label><input type="radio" name="spgVisitMode" value="towing"> Antar Jemput (Towing)</label></div>' +
       '<div class="spg-hs-fields" id="spgHsFields" hidden>' +
-      '<label for="spgHsAddress">Alamat lengkap Home Service *</label>' +
+      '<label for="spgHsAddress">Alamat lengkap *</label>' +
       '<textarea id="spgHsAddress" maxlength="190" rows="3" autocomplete="street-address" placeholder="Nama jalan, nomor rumah, kelurahan, kecamatan, kota, patokan lokasi"></textarea>' +
       '<label for="spgHsMap">Share lokasi Google Maps *</label>' +
       '<input id="spgHsMap" inputmode="url" type="url" maxlength="230" placeholder="https://maps.app.goo.gl/...">' +
@@ -113,7 +114,7 @@
       '<a href="https://www.google.com/maps/" target="_blank" rel="noopener noreferrer">Buka Google Maps</a></div>' +
       '<a id="spgHsPreview" class="spg-hs-preview" href="#" target="_blank" rel="noopener noreferrer" hidden>Lihat sharelok di peta</a>' +
       '<p class="spg-hs-info" id="spgHsStatus" role="status">Izinkan lokasi HP hanya jika ingin membagikannya. Atau salin tautan sharelok dari Google Maps.</p>' +
-      '<p class="spg-hs-info">Biaya transportasi dikonfirmasi admin berdasarkan jarak perjalanan.</p>' +
+      '<p class="spg-hs-info">Biaya transportasi terpisah dari harga layanan.</p>' +
       '</div><p class="spg-hs-error" id="spgHsError" role="alert" hidden></p>';
     var notesField = notes.closest(".field") || notes.parentElement;
     if (!notesField || !notesField.parentNode) return;
@@ -182,7 +183,7 @@
       event.stopImmediatePropagation();
       var element = panel.querySelector("#spgHsError");
       element.hidden = false;
-      element.textContent = error.message || "Periksa alamat dan sharelok Home Service.";
+      element.textContent = error.message || "Periksa alamat dan sharelok.";
       var address = panel.querySelector("#spgHsAddress");
       var map = panel.querySelector("#spgHsMap");
       if (address.value.trim().length < 12) address.focus();
