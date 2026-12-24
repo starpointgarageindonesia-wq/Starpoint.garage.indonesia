@@ -167,6 +167,7 @@
     window.clearSession=wrapped;
   }
   function mount(){
+    if(ROLE==="owner"){var bar=document.getElementById("spgPushControls");if(bar)bar.remove();return;}
     logoutHook();
     var main=document.getElementById("mainScreen");
     var header=main&&main.querySelector("header.topbar");
