@@ -202,6 +202,7 @@
     });
   }
   function mount(){
+    if(ROLE==="owner"){var bar=document.getElementById("spgPushControls");if(bar)bar.remove();return;}
     logoutHook();
     var current=token();
     var sessionChanged=lastToken!==current;
