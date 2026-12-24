@@ -674,9 +674,9 @@ openSheet('<div class="sheet-head"><h3>Buat Booking</h3><button class="close" da
 +'<div class="field"><label>Kategori Motor</label><input id="bkCatDisplay" value="'+esc(selectedCat?catLabel(selectedCat):'Menunggu jenis motor')+'" readonly><select id="bkCatFallback" class="hidden">'+CATS.map(c=>'<option value="'+c[0]+'">'+c[1]+'</option>').join('')+'</select><small id="catHint" class="motor-hint"></small></div>'
 +'<div class="field"><label>Layanan Utama</label><select id="bkService"></select></div>'
 +'<div class="field"><label>Tambahan Ala Carte (opsional)</label><select id="bkAddon"><option value="">Tanpa tambahan Ala Carte</option></select></div>'
-+'<div class="field"><label>Gunakan Voucher (opsional)</label><select id="bkVoucher"><option value="">Tanpa voucher</option>'+vouchers.map(v=>'<option value="'+esc(v.id)+'">'+esc(memberVoucherLabel(v))+' · '+esc(v.code)+'</option>').join('')+'</select><small class="motor-hint">'+(vouchers.length?'Pilih voucher yang tersedia. Voucher Free Ala Carte memerlukan layanan tambahan Ala Carte.':'Belum ada voucher yang tersedia untuk booking.')+'</small></div>'
-+'<div class="field"><label>Gunakan Starpoint Point (opsional)</label><input id="bkPoints" type="number" min="0" max="'+pointBal+'" step="1" inputmode="numeric" value="0"><small class="motor-hint">Tersedia '+pointBal.toLocaleString('id-ID')+' Point · 1 Point = Rp1.000</small></div>'
-+'<div class="motor-hint" id="bkBenefitHint" role="status" style="margin:3px 0 10px;color:var(--muted)">Voucher dan Starpoint Point tidak dapat digunakan bersamaan. Pilih salah satu.</div>'
++'<div class="field"><label>Gunakan Voucher (opsional)</label><select id="bkVoucher"><option value="">Tanpa voucher</option>'+vouchers.map(v=>'<option value="'+esc(v.id)+'">'+esc(memberVoucherLabel(v))+' · '+esc(v.code)+'</option>').join('')+'</select></div>'
++'<div class="field"><label>Gunakan Starpoint Point (opsional)</label><input id="bkPoints" type="number" min="0" max="'+pointBal+'" step="1" inputmode="numeric" value="0"><small class="motor-hint">Tersedia '+pointBal.toLocaleString('id-ID')+' Point</small></div>'
++'<div class="motor-hint" id="bkBenefitHint" role="status" style="margin:3px 0 10px;color:var(--muted)">Pilih voucher atau Point.</div>'
 +'<div id="bkPrice" class="card" aria-live="polite" style="margin:12px 0"></div>'
 +'<div class="field"><label>Jadwal</label><input id="bkDate" type="datetime-local"></div>'
 +'<div class="field"><label>Catatan</label><textarea id="bkNotes" rows="3" placeholder="Opsional"></textarea></div>'
@@ -704,9 +704,9 @@ box.innerHTML='<div class="booking-summary"><div class="quote-title">Rincian Pem
 +(disc>0?'<div class="quote-row discount"><span>Diskon voucher</span><strong>-'+rupiah(disc)+'</strong></div>':'')
 +(pd>0?'<div class="quote-row discount"><span>Potongan Point</span><strong>-'+rupiah(pd)+'</strong></div>':'')
 +'<div class="quote-total"><span>Total pembayaran</span><strong>'+rupiah(q.total)+'</strong></div>'
-+(payNow>0?'<div class="quote-payment-note"><strong>Dibayar setelah booking dibuat</strong><span>Halaman pembayaran akan langsung terbuka. Kirim bukti maksimal 30 menit agar booking tidak ditolak otomatis.</span></div>':'<div class="quote-payment-note free"><strong>Tidak ada pembayaran</strong><span>Total booking sudah tertutup diskon.</span></div>')
-+'<div class="point-potential quote-reward">'+ico('points')+'<div><strong>Estimasi reward: '+Number(q.points_earned_estimate||0)+' Point</strong><span>Point masuk setelah transaksi selesai dan lunas.</span></div></div>'
-+((disc>0||pd>0)?'<div class="benefit-note">Voucher atau Point dicadangkan sekarang dan diterapkan saat booking diterima.</div>':'')
++(payNow>0?'<div class="quote-payment-note"><strong>Batas pembayaran 30 menit</strong></div>':'<div class="quote-payment-note free"><strong>Tidak ada pembayaran</strong></div>')
++'<div class="point-potential quote-reward">'+ico('points')+'<div><strong>Estimasi reward: '+Number(q.points_earned_estimate||0)+' Point</strong></div></div>'
+
 +'</div>';
 createBtn.disabled=false;
 }
@@ -802,10 +802,10 @@ const pts=Number($('#bkPoints').value||0);
 $('#bkPoints').disabled=voucherSelected||pointBal<=0;
 $('#bkVoucher').disabled=pts>0;
 $('#bkBenefitHint').textContent=voucherSelected
-  ?'Voucher dipilih. Starpoint Point tidak dapat digunakan bersamaan. Pilih Tanpa voucher jika ingin memakai Point.'
+  ?'Voucher digunakan.'
   :pts>0
-    ?'Starpoint Point dipilih. Voucher tidak dapat digunakan bersamaan. Ubah Point menjadi 0 jika ingin memakai voucher.'
-    :'Voucher dan Starpoint Point tidak dapat digunakan bersamaan. Pilih salah satu.';
+    ?'Point digunakan.'
+    :'Pilih voucher atau Point.';
 }
 $('#bkVoucher').onchange=()=>{syncBookingBenefits();drawPrice();};
 $('#bkPoints').oninput=()=>{syncBookingBenefits();drawPrice();};
@@ -892,7 +892,7 @@ function paymentSheet(title,amount,onSubmit,opt={}){
   window.spgCapturedPaymentProof=null;
   const proofHTML=opt.requireProof?`<div class="payment-proof-box"><label for="paymentProof">Bukti pembayaran</label><input id="paymentProof" type="file" accept="image/jpeg,image/png,image/webp"><button type="button" class="btn btn-dark" id="proofCameraOpen">Ambil foto bukti dengan kamera</button><div id="proofCameraBox" style="display:none"><video id="proofCameraVideo" autoplay playsinline muted style="width:100%;border-radius:12px;max-height:300px;background:#000"></video><button type="button" class="btn btn-primary" id="proofCameraCapture">Gunakan Foto Ini</button><button type="button" class="btn btn-dark" id="proofCameraCancel">Batalkan Kamera</button></div><small id="proofName">Pilih galeri atau ambil foto dengan kamera (maks. 5 MB).</small><small id="paymentUploadError" role="alert" style="color:#ff9898"></small></div>`:'';
   const deadlineHTML=opt.deadline?`<div class="payment-deadline sheet-deadline"><strong data-payment-deadline="${esc(opt.deadline)}">${paymentTimeLeft(opt.deadline)}</strong><span>Kirim bukti sebelum ${dt(opt.deadline)} agar booking tidak ditolak otomatis.</span></div>`:'';
-  openSheet(`<div class="sheet-head"><h3>${esc(title)}</h3><button class="close" data-close>×</button></div><div class="payment-total-card"><span>Total pembayaran</span><strong>${rupiah(amount)}</strong></div>${deadlineHTML}${opt.benefitNotice?`<div class="motor-hint" style="margin:8px 0 12px">${esc(opt.benefitNotice)}</div>`:''}${Number(opt.potential||0)>0?`<div class="point-potential quote-reward">${ico('points')}<div><strong>Estimasi reward: ${Number(opt.potential)} Point</strong><span>Point masuk setelah transaksi selesai dan lunas.</span></div></div>`:''}<div class="payment-methods"><button id="methodQris" class="active">QRIS</button><button id="methodBank">Transfer BRI</button></div><div id="paymentPanel"></div>${proofHTML}<button class="btn btn-primary btn-block" id="paymentDone">${opt.requireProof?'Kirim Bukti Pembayaran':'Saya Sudah Bayar'}</button>`);
+  openSheet(`<div class="sheet-head"><h3>${esc(title)}</h3><button class="close" data-close>×</button></div><div class="payment-total-card"><span>Total pembayaran</span><strong>${rupiah(amount)}</strong></div>${deadlineHTML}${opt.benefitNotice?`<div class="motor-hint" style="margin:8px 0 12px">${esc(opt.benefitNotice)}</div>`:''}${Number(opt.potential||0)>0?`<div class="point-potential quote-reward">${ico('points')}<div><strong>Estimasi reward: ${Number(opt.potential)} Point</strong></div></div>`:''}<div class="payment-methods"><button id="methodQris" class="active">QRIS</button><button id="methodBank">Transfer BRI</button></div><div id="paymentPanel"></div>${proofHTML}<button class="btn btn-primary btn-block" id="paymentDone">${opt.requireProof?'Kirim Bukti Pembayaran':'Saya Sudah Bayar'}</button>`);
   const draw=()=>{
     const p=$('#paymentPanel');
     $('#methodQris').classList.toggle('active',method==='qris_manual');
@@ -1022,7 +1022,7 @@ const finalTotal=Number(item.final_total||amount),potential=Math.floor(finalTota
 const hasVoucher=(state.vouchers||[]).some(v=>v.status==='used'&&String(v.used_transaction_id||'')===String(id));
 const maxPts=hasVoucher?0:Math.min(bal,Math.floor(amount/1000));
 if(maxPts>0){
-openSheet('<div class="sheet-head"><h3>Bayar Tagihan</h3><button class="close" data-close>×</button></div><div class="card"><div class="row"><span>Sisa tagihan</span><strong>'+rupiah(amount)+'</strong></div><div class="row"><span>Starpoint Point</span><strong>'+bal+' Point</strong></div></div><div class="point-potential">'+ico('points')+' Setelah lunas kamu berpotensi mendapat <strong>'+potential+' Point</strong>.</div><div class="field"><label>Gunakan Point</label><input id="usePoints" type="number" min="0" max="'+maxPts+'" value="0" inputmode="numeric"></div><div class="meta"><span>Maksimal '+maxPts+' Point · 1 Point = Rp1.000</span></div><button class="btn btn-dark btn-block icon-btn-label" id="applyPoints" style="margin-top:12px">'+ico('points')+' Gunakan Point</button><button class="btn btn-primary btn-block" id="skipPoints" style="margin-top:9px">Lanjut Bayar Tanpa Point</button>');
+openSheet('<div class="sheet-head"><h3>Bayar Tagihan</h3><button class="close" data-close>×</button></div><div class="card"><div class="row"><span>Sisa tagihan</span><strong>'+rupiah(amount)+'</strong></div><div class="row"><span>Starpoint Point</span><strong>'+bal+' Point</strong></div></div><div class="point-potential">'+ico('points')+' Setelah lunas kamu berpotensi mendapat <strong>'+potential+' Point</strong>.</div><div class="field"><label>Gunakan Point</label><input id="usePoints" type="number" min="0" max="'+maxPts+'" value="0" inputmode="numeric"></div><div class="meta"><span>Maksimal '+maxPts+' Point</span></div><button class="btn btn-dark btn-block icon-btn-label" id="applyPoints" style="margin-top:12px">'+ico('points')+' Gunakan Point</button><button class="btn btn-primary btn-block" id="skipPoints" style="margin-top:9px">Lanjut Bayar Tanpa Point</button>');
 $('#applyPoints').onclick=async()=>{const pts=Math.max(0,Math.min(maxPts,Number($('#usePoints').value||0)));if(!pts){showToast('Masukkan jumlah Point');return;}if(!confirm('Gunakan '+pts+' Point untuk potongan '+rupiah(pts*1000)+'?'))return;const b=$('#applyPoints');b.disabled=true;try{const res=await rpc('member_redeem_points',{p_transaction_id:id,p_points:pts});closeSheet();await loadAll();const remaining=Number(res.remaining||0);if(remaining>0)paymentSheet('Bayar Tagihan',remaining,method=>rpc('member_submit_job_payment',{p_transaction_id:id,p_method:method,p_amount:remaining}),{potential:Math.floor(Number(res.new_final_total||0)/10000)});else{render();showToast('Tagihan lunas dengan Starpoint Point');}}catch(e){showToast(errText(e));b.disabled=false;}};
 $('#skipPoints').onclick=()=>{closeSheet();paymentSheet('Bayar Tagihan',amount,method=>rpc('member_submit_job_payment',{p_transaction_id:id,p_method:method,p_amount:amount}),{potential,benefitNotice:hasVoucher?'Voucher sudah digunakan. Starpoint Point tidak dapat digabungkan.':null});};
 return;
