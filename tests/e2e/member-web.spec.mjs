@@ -221,3 +221,18 @@ test("T7-04: Browser viewport and touch targets do not create sideways overflow"
   await expect(page.locator("#spgUxActions button")).toHaveCount(1);
   await expect(page.locator("#spgWorkSyncBar")).toHaveCount(0);
 });
+
+test("Legacy inline synchronization panels never reappear after page render",async({page})=>{
+  await setup(page,{signedIn:true});
+  await openPortal(page);
+  await expect(page.locator("#mainScreen")).toBeVisible();
+  await expect(page.locator("#spg-hide-legacy-sync-v2")).toHaveCount(1);
+  await page.evaluate(()=>{
+    const old=document.createElement("div");old.id="spgWorkSyncBar";
+    old.innerHTML='<span id="spgWorkSyncText">Status tersinkron · 13.20</span><button id="spgWorkSyncRefresh">Perbarui</button>';
+    document.getElementById("mainScreen").prepend(old);
+  });
+  await expect(page.locator("#spgWorkSyncBar")).toHaveCount(0);
+  await expect(page.locator("#spgWorkSyncText")).toHaveCount(0);
+  await expect(page.locator("#spgWorkSyncRefresh")).toHaveCount(0);
+});

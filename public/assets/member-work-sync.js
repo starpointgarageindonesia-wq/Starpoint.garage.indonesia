@@ -175,6 +175,12 @@
         return result;
       };
     }
+    // Also remove any legacy panel recreated by an older inline Edge script.
+    clearLegacyBar();
+    if(typeof MutationObserver!=="undefined"){
+      new MutationObserver(clearLegacyBar).observe(document.body,{childList:true,subtree:true});
+    }
+    window.addEventListener("pageshow",clearLegacyBar);
     document.addEventListener("visibilitychange",function(){
       if(!document.hidden && isLoggedIn()) {
         start();

@@ -194,7 +194,7 @@ async function run() {
     'Live Member did not load Home Service booking controls.');
   ensure(rendered.includes('src="/assets/member-benefits.js"'),
     'Live Member did not load voucher/point protection.');
-  ensure(rendered.includes('src="/assets/member-work-sync.js"'),
+  ensure(rendered.includes('src="/assets/member-work-sync.js?v=20261224-sync-off-v2"') && rendered.includes('spg-hide-legacy-sync-v2'),
     'Live Member did not load status synchronization.');
   ensure(rendered.includes('src="/assets/member-security.js"'),
     'Live Member did not load payment protection.');
@@ -202,7 +202,7 @@ async function run() {
          rendered.includes('href="/assets/member-ux.css"'),
     'Live Member did not load responsive UX and accessibility improvements.');
   ensure(rendered.includes('src="/assets/member-simple-v1.js"') &&
-         rendered.includes('href="/assets/member-simple-v1.css"'),
+         rendered.includes('href="/assets/member-simple-v1.css?v=20261224-sync-off-v2"'),
     'Live Member did not load the simplified visual layer.');
   ensure(rendered.includes('src="/assets/spg-push-client-v5.js"') &&
          rendered.includes('href="/spg-member.webmanifest"'),
