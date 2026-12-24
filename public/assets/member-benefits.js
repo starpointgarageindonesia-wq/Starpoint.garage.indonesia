@@ -52,7 +52,9 @@
     var node = document.getElementById("spgBenefitMessage");
     if (!node) return;
     node.textContent = text || "";
-    node.style.color = warning ? "#ffc0c7" : "#c4bec3";
+    node.hidden = !text;
+    node.style.display = text ? "" : "none";
+    node.style.color = warning ? "#b91c1c" : "#444";
     node.setAttribute("role", warning ? "alert" : "status");
   }
   function getSelection() {
@@ -76,19 +78,7 @@
       showMessage(result.reason, true);
       return;
     }
-    if (result.voucherId) {
-      var v = data.voucher;
-      var explanation = v.voucher_type === "free_ala_carte"
-        ? "Free Ala Carte hanya mengurangi harga tambahan yang memenuhi syarat."
-        : v.voucher_type === "percent"
-          ? "Nilai diskon mengikuti perhitungan voucher dari server."
-          : "Potongan voucher akan dihitung ulang dari server.";
-      showMessage(explanation + " Voucher tidak bisa digabung dengan Point.", false);
-    } else if (result.points > 0) {
-      showMessage(result.points + " Point dipilih (1 Point = Rp1.000). Jumlah potongan akhir diperiksa server.", false);
-    } else {
-      showMessage("Pilih voucher atau Point. Harga dan diskon akhir dikonfirmasi oleh sistem sebelum booking.", false);
-    }
+    showMessage("", false);
   }
 
   function mountBooking() {
