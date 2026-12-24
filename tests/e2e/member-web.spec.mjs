@@ -186,17 +186,19 @@ test("T7-03: Work status stays consistent after Owner/Technician-like changes",a
   const scenario=await setup(page,{signedIn:true});
   const errors=await openPortal(page);
   await expect(page.locator("#mainScreen")).toBeVisible();
-  await expect(page.locator("#spgWorkSyncRefresh")).toBeVisible();
+  await expect(page.locator("#spgWorkSyncBar")).toHaveCount(0);
   await expect(page.locator("#page")).toContainText("Belum Dikerjakan");
   scenario.history[0].work_status="in_progress";
-  await page.locator("#spgWorkSyncRefresh").click();
-  await expect(page.locator("#page")).toContainText("Proses");
+  await page.evaluate(()=>window.dispatchEvent(new Event("online")));
+  await expect(page.locator("#page")).toContainText("Proses",{timeout:16000});
   scenario.history[0].work_status="completed";
   scenario.history[0].payment_status="paid";
   scenario.history[0].amount_paid=30000;
-  await page.locator("#spgWorkSyncRefresh").click();
+  await page.evaluate(()=>window.dispatchEvent(new Event("online")));
+  await expect(page.locator("#page .history-card")).toHaveCount(0,{timeout:16000});
   // Completed jobs move out of active homepage; inspect the actual history tab.
-  await page.locator("#spgUxActions").locator('[data-spg-ux-go="history"]').click();
+  await page.locator("#mainScreen .profile-btn").click();
+  await page.locator("#spgAccountHistory").click();
   await expect(page.locator("#page")).toContainText("Selesai");
   await expect(page.locator("#page")).toContainText("Riwayat Layanan");
   await expect(page.locator("#page")).not.toContainText("Bayar Rp");
@@ -216,6 +218,6 @@ test("T7-04: Browser viewport and touch targets do not create sideways overflow"
   }));
   expect(dims.body).toBeLessThanOrEqual(dims.viewport+3);
   expect(dims.document).toBeLessThanOrEqual(dims.viewport+3);
-  await expect(page.locator("#spgUxActions button")).toHaveCount(2);
-  await expect(page.locator("#spgWorkSyncBar")).toBeVisible();
+  await expect(page.locator("#spgUxActions button")).toHaveCount(1);
+  await expect(page.locator("#spgWorkSyncBar")).toHaveCount(0);
 });
