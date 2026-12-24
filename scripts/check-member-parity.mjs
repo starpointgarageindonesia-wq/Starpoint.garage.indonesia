@@ -202,7 +202,7 @@ async function run() {
          rendered.includes('href="/assets/member-ux.css"'),
     'Live Member did not load responsive UX and accessibility improvements.');
   ensure(rendered.includes('src="/assets/member-simple-v1.js"') &&
-         rendered.includes('href="/assets/member-simple-v1.css?v=20261224-sync-off-v2"'),
+         rendered.includes('href="/assets/member-simple-v1.css?v=20261224-qr-black-v1"'),
     'Live Member did not load the simplified visual layer.');
   ensure(rendered.includes('src="/assets/spg-push-client-v5.js"') &&
          rendered.includes('href="/spg-member.webmanifest"'),
